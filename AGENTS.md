@@ -24,6 +24,22 @@ SHA-256 en su cabecera). Si se cambia la versión del núcleo esp32, revisar `C6
 
 `firmware/PIPO_P4.bin` (no se sube) es el `merged.bin` sin el relleno 0xFF final; se graba en 0x0.
 
+## Dibujo
+
+`mostrar()` (`pantalla.h`) escribe directo en el framebuffer; por eso `spr` es
+`rgb565_nonswapped` y vive en RAM interna. En LovyanGFX 1.3.1 `pushImage` con `rgb565_t` convierte
+punto a punto aunque el formato coincida; `pushSprite` entre formatos iguales sí copia directo.
+El tiempo del último cuadro se ve al pie de la pantalla de WiFi.
+`mostrar()` espera el fin de refresco del panel (`on_frame_buf_complete`, el aviso tiene que ir
+en IRAM): marca el ritmo del bucle (60 cuadros por segundo; el juego, 30).
+
+## Clima
+
+De fábrica, Santiago de Chile (`config.h`); la ciudad se cambia en la pantalla
+(`ciudad_pantalla.h`, queda en Preferences). Pronóstico y búsqueda: Open-Meteo. La hora usa el
+`utc_offset_seconds` del pronóstico. Las letras de la pantalla no tienen tildes ni `°`
+(`sinTildes()` y un círculo dibujado).
+
 ## Estado
 
 - La placa no está a mano: la prueba un amigo. El 2026-12-26 la instaló desde la web y arrancó.

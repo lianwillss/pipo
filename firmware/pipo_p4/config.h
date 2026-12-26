@@ -15,15 +15,14 @@
 // Si tenés más de un PIPO en la misma casa, poné un nombre distinto a cada uno.
 #define NOMBRE_RED  "pipo"
 
-// ---------- Ubicación para el clima ----------
-// Buscá tu ciudad en Google Maps, hacé clic derecho sobre ella y copiá los
-// dos números que aparecen (latitud, longitud). Ejemplo: Buenos Aires.
-#define LATITUD     -34.6037
-#define LONGITUD    -58.3816
-// Zona horaria (formato POSIX). Argentina: UTC-3 sin horario de verano.
-//   Uruguay "<-03>3" · Chile "<-04>4<-03>,M9.1.6/24,M4.1.6/24" · México "CST6"
-//   España "CET-1CEST,M3.5.0,M10.5.0/3" · Colombia/Perú "<-05>5"
-#define ZONA_HORARIA "<-03>3"
+// ---------- Clima y hora ----------
+// De fábrica, Santiago de Chile. Otra ciudad o comuna se elige en la pantalla: en el
+// modo reloj, tocando su nombre. La hora se ajusta sola con el pronóstico.
+#define CIUDAD       "Santiago"
+#define LATITUD      -33.45694
+#define LONGITUD     -70.64827
+#define ZONA_HORARIA "<-04>4<-03>,M9.1.6/24,M4.1.6/24"   // Chile continental
+#define PAIS         "CL"     // al buscar una ciudad, primero salen las de este país
 
 // ---------- Supermercado ----------
 // Nombre del súper para el aviso del día de descuentos (sin tildes ni eñes:
@@ -42,6 +41,3 @@
 #define PIN_BOTON   35            // botón BOOT de la placa (tocar la pantalla hace lo mismo)
 #define PIN_LED_RGB -1            // no se conoce un LED RGB en esta placa (-1 = desactivado)
 #define BRILLO_LED  40            // 0 a 255 (es muy brillante: con 40 alcanza)
-
-// ---------- Juego ----------
-#define MS_CUADRO_JUEGO 55        // milisegundos por cuadro: más chico = juego más rápido

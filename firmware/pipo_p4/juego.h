@@ -8,6 +8,9 @@ struct Tubo { float x; int hueco; bool contado; };
 const int   J_TUBOS = 3, J_DIST = 110, J_ANCHO_TUBO = 34, J_HUECO = 80;
 const int   J_PX = 60, J_PR = 10, J_PISO = 225;
 const float J_GRAVEDAD = 0.35f, J_SALTO = -5.2f;
+// El juego va a 30 cuadros por segundo (uno cada dos refrescos, ver loop) y las velocidades
+// están pensadas para cuadros de 55 ms
+const float J_PASO = 33 / 55.0f;
 
 enum EstadoJuego { J_LISTO, J_JUGANDO, J_PERDIO };
 
@@ -54,20 +57,20 @@ void juegoActualizar(uint32_t ahora) {
   }
   if (estadoJuego == J_PERDIO) {                // cae al piso
     if (pajY < J_PISO - J_PR) {
-      pajVel += 0.5f;
-      pajY += pajVel;
+      pajVel += 0.5f * J_PASO;
+      pajY += pajVel * J_PASO;
       if (pajY > J_PISO - J_PR) pajY = J_PISO - J_PR;
     }
     return;
   }
 
-  pajVel += J_GRAVEDAD;
+  pajVel += J_GRAVEDAD * J_PASO;
   if (pajVel > 7) pajVel = 7;
-  pajY += pajVel;
+  pajY += pajVel * J_PASO;
 
   for (int i = 0; i < J_TUBOS; i++) {
     Tubo& t = tubos[i];
-    t.x -= velTubos;
+    t.x -= velTubos * J_PASO;
     if (t.x < -J_ANCHO_TUBO) {                  // vuelve a aparecer a la derecha
       float maxX = 0;
       for (int j = 0; j < J_TUBOS; j++) if (tubos[j].x > maxX) maxX = tubos[j].x;

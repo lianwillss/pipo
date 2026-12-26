@@ -16,7 +16,7 @@ Este repositorio acompaña la serie **"Día N armando a PIPO"**. Esta es la vers
 
 Se instala desde el navegador (Chrome o Edge en un ordenador): **https://lianwillss.github.io/pipo/**
 
-El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. La voz funciona desde el panel, con el micrófono del celular o la computadora: el de la placa no se usa.
+El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. El clima viene de fábrica en Santiago de Chile; otra ciudad o comuna se elige tocando su nombre en el modo reloj. La voz funciona desde el panel, con el micrófono del celular o la computadora: el de la placa no se usa.
 
 ---
 
@@ -29,7 +29,7 @@ El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se el
 | 🎙️ | **Comandos de voz** | Desde el panel, con el micrófono de Chrome. Solo responde si empezás con **"PIPO…"**. No usa inteligencia artificial. |
 | 😊 | **Humor y color de ojos** | Feliz, enojado, triste, cansado, sorprendido, dormido… y el color que quieras. |
 | 🕒 | **Modos de pantalla** | Mascota, reloj con clima, juego *Flappy PIPO* y fotos que subís desde el celular. |
-| 🌧️ | **Clima de las próximas horas** | Te avisa si va a llover o si conviene llevar campera. |
+| 🌧️ | **Clima de las próximas horas** | Te avisa si va a llover o si conviene abrigarte. |
 | 💵 | **Dólar blue** | Se actualiza cada 10 minutos y avisa si se mueve mucho. |
 | 🛒 | **Lista de compras y notas** | Se guardan en la memoria de PIPO, aunque lo desenchufes. |
 | ⏲️ | **Temporizador** | Cuenta regresiva en la pantalla, con alarma. |

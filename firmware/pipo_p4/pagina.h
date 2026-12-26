@@ -1050,7 +1050,7 @@ async function comandosFijos(pregunta){
   }
 
   // ---------- clima ----------
-  if (/\b(clima|temperatura|llueve|llover|lluvia|llovizna|frio|calor|paraguas|campera|abrigo|pronostico|grados)\b|\bel tiempo\b|\bque tiempo hace\b/.test(p) && !/\b(por que|explica|que es|cuanto tiempo|a tiempo)\b/.test(p)) {
+  if (/\b(clima|temperatura|llueve|llover|lluvia|llovizna|frio|calor|paraguas|campera|chaqueta|parka|abrigo|pronostico|grados)\b|\bel tiempo\b|\bque tiempo hace\b/.test(p) && !/\b(por que|explica|que es|cuanto tiempo|a tiempo)\b/.test(p)) {
     const e = await estadoPipo(); if (!e) return SIN_PIPO;
     if (!e.climaOk) return 'Todavía no sé el clima, dame un minuto.';
     const c = e.clima.toLowerCase();

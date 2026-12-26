@@ -134,9 +134,9 @@ String wifiElegirRed(bool& sinClave) {
 
     uint32_t mayor, menor, parche;                 // ayuda a diagnosticar a distancia
     hostedGetSlaveVersion(&mayor, &menor, &parche);
-    char pie[40];
-    snprintf(pie, sizeof(pie), "Chip WiFi (C6): v%lu.%lu.%lu",
-             (unsigned long)mayor, (unsigned long)menor, (unsigned long)parche);
+    char pie[64];
+    snprintf(pie, sizeof(pie), "Chip WiFi (C6): v%lu.%lu.%lu   Cuadro: %lu ms",
+             (unsigned long)mayor, (unsigned long)menor, (unsigned long)parche, (unsigned long)msCuadro);
     wifiTexto(pie, 240, 786, W_GRIS, &fonts::FreeSans9pt7b);
     if (WiFi.status() == WL_CONNECTED)             // la dirección para abrir el panel desde el celular
       wifiTexto(("Panel: http://" + WiFi.localIP().toString()).c_str(), 24, 88, W_GRIS,
@@ -190,17 +190,17 @@ void wifiTecla(int x, int fila, int ancho, const char* texto, uint32_t fondo, ui
   wifiTexto(texto, x + ancho / 2, y + W_H / 2, color);
 }
 
-void wifiPintarTeclado(const String& red, const String& clave, const char* estado, uint32_t colorEstado,
-                       int pagina, bool mayus, int tecla) {
+void wifiPintarTeclado(const String& titulo, const String& texto, const char* estado, uint32_t colorEstado,
+                       int pagina, bool mayus, int tecla, const char* volver, const char* aceptar) {
   auto fondo = [tecla](int t, uint32_t normal) { return tecla == t ? W_PULSADA : normal; };
   lienzo.fillScreen(W_FONDO);
   uint32_t atras = tecla == T_ATRAS ? W_TEXTO : W_GRIS;
   wifiTrazo(28, 44, ICONO_ATRAS, 3, atras);
-  wifiTexto("Redes", 46, 44, atras, &fonts::FreeSans12pt7b, textdatum_t::middle_left);
-  wifiTexto(wifiRecortar(red, 440, false).c_str(), 240, 128);
+  wifiTexto(volver, 46, 44, atras, &fonts::FreeSans12pt7b, textdatum_t::middle_left);
+  wifiTexto(wifiRecortar(titulo, 440, false).c_str(), 240, 128);
 
-  lienzo.fillSmoothRoundRect(16, 176, 448, 76, 16, W_TECLA);       // la clave, con su cursor
-  String visible = wifiRecortar(clave, 400, true);
+  lienzo.fillSmoothRoundRect(16, 176, 448, 76, 16, W_TECLA);       // lo escrito, con su cursor
+  String visible = wifiRecortar(texto, 400, true);
   wifiTexto(visible.c_str(), 36, 214, W_TEXTO, &fonts::FreeSans18pt7b, textdatum_t::middle_left);
   lienzo.fillRect(38 + lienzo.textWidth(visible.c_str()), 196, 3, 36, W_VERDE);
   wifiTexto(estado, 240, 296, colorEstado, &fonts::FreeSans12pt7b);
@@ -231,7 +231,7 @@ void wifiPintarTeclado(const String& red, const String& clave, const char* estad
   wifiTrazo(444, medio, ICONO_CRUZ_B, 2, W_TEXTO);
   wifiTecla(0, 3, 100, pagina == 0 ? "123" : "abc", fondo(T_MODO, W_FONDO), W_GRIS);
   wifiTecla(100, 3, 200, "espacio", fondo(' ', W_TECLA), W_GRIS);
-  wifiTecla(300, 3, 180, "Conectar", tecla == T_LISTO ? W_GRIS : W_TEXTO, W_FONDO);
+  wifiTecla(300, 3, 180, aceptar, tecla == T_LISTO ? W_GRIS : W_TEXTO, W_FONDO);
 
   if (bx >= 0) {                                   // burbuja con la letra, arriba del dedo
     int x = constrain(bx - 16, 2, 398);
@@ -239,22 +239,22 @@ void wifiPintarTeclado(const String& red, const String& clave, const char* estad
     t[0] = mayus ? toupper(tecla) : tecla;
     wifiTexto(t, x + 40, by - 54, W_TEXTO, &fonts::FreeSans24pt7b);
   }
+  esperarRefresco();
   lienzo.pushSprite(0, 0);
 }
 
-// Pide la clave. true = terminar (conectó o se apretó BOOT); false = volver a la lista.
+// Teclado en pantalla para escribir en 'texto'. Al tocar 'aceptar' muestra 'ocupado' y devuelve 1;
+// 0 = tocaron 'volver'; -1 = botón BOOT (salir).
 // La tecla vale al levantar el dedo: si caíste en la de al lado, deslizá antes de soltar.
-bool wifiPedirClave(const String& red) {
-  String clave;
-  const char* estado = "Escribe la clave y toca Conectar";
-  uint32_t colorEstado = W_GRIS;
+int wifiTeclear(const String& titulo, String& texto, const char* estado, uint32_t colorEstado,
+                const char* volver, const char* aceptar, const char* ocupado) {
   int pagina = 0, tecla = T_NADA;
   bool mayus = false;
   uint32_t borradoEn = 0, espera = 0;              // para repetir el borrado
   int apoyoX = 0, apoyoY = 0;                      // dónde se eligió la tecla
 
-  while (tactilApretado()) delay(10);              // el dedo que eligió la red
-  wifiPintarTeclado(red, clave, estado, colorEstado, pagina, mayus, tecla);
+  while (tactilApretado()) delay(10);              // el dedo que abrió el teclado
+  wifiPintarTeclado(titulo, texto, estado, colorEstado, pagina, mayus, tecla, volver, aceptar);
   while (digitalRead(PIN_BOTON) != LOW) {
     delay(10);
     if (tactilApretado()) {
@@ -264,29 +264,58 @@ bool wifiPedirClave(const String& red) {
       if (nueva == T_BORRAR && (tecla != T_BORRAR || millis() - borradoEn >= espera)) {
         espera = tecla == T_BORRAR ? 90 : 500;     // borra al tocar y sigue si se deja apretado
         borradoEn = millis();
-        if (clave.length()) clave = clave.substring(0, clave.length() - 1);
+        if (texto.length()) texto = texto.substring(0, texto.length() - 1);
       } else if (nueva == tecla) continue;
       tecla = nueva;
       apoyoX = tactilX;
       apoyoY = tactilY;
     } else if (tecla != T_NADA) {
-      if (tecla == T_ATRAS) return false;
+      if (tecla == T_ATRAS) return 0;
       if (tecla == T_MODO) { pagina = pagina ? 0 : 1; mayus = false; }
       else if (tecla == T_MAYUS) { if (pagina) pagina = 3 - pagina; else mayus = !mayus; }
       else if (tecla == T_LISTO) {
-        wifiPintarTeclado(red, clave, "Conectando...", W_GRIS, pagina, mayus, T_NADA);
-        if (wifiProbar(red, clave)) return true;
-        estado = "No pude conectar. Revisa la clave.";
-        colorEstado = W_AVISO;
-      } else if (tecla != T_BORRAR && clave.length() < 63) {
-        clave += (char)(mayus ? toupper(tecla) : tecla);
+        wifiPintarTeclado(titulo, texto, ocupado, W_GRIS, pagina, mayus, T_NADA, volver, aceptar);
+        return 1;
+      } else if (tecla != T_BORRAR && texto.length() < 63) {
+        texto += (char)(mayus ? toupper(tecla) : tecla);
         mayus = false;                             // mayúscula de una sola letra, como en el celular
       }
       tecla = T_NADA;
     } else continue;
-    wifiPintarTeclado(red, clave, estado, colorEstado, pagina, mayus, tecla);
+    wifiPintarTeclado(titulo, texto, estado, colorEstado, pagina, mayus, tecla, volver, aceptar);
   }
+  return -1;
+}
+
+// Pide la clave. true = terminar (conectó o se apretó BOOT); false = volver a la lista.
+bool wifiPedirClave(const String& red) {
+  String clave;
+  const char* estado = "Escribe la clave y toca Conectar";
+  uint32_t colorEstado = W_GRIS;
+  for (;;) {
+    int r = wifiTeclear(red, clave, estado, colorEstado, "Redes", "Conectar", "Conectando...");
+    if (r <= 0) return r < 0;
+    if (wifiProbar(red, clave)) return true;
+    estado = "No pude conectar. Revisa la clave.";
+    colorEstado = W_AVISO;
+  }
+}
+
+// Las pantallas completas (WiFi y ciudad) se arman en 'lienzo' y mientras tanto PIPO espera
+bool wifiAbrirPantalla() {
+  lienzo.setColorDepth(lgfx::color_depth_t::rgb565_nonswapped);   // así pushSprite copia sin convertir
+  lienzo.setPsram(true);
+  if (!lienzo.createSprite(480, 800)) { Serial.println("Sin memoria para la pantalla completa"); return false; }
+  disableLoopWDT();
   return true;
+}
+
+void wifiCerrarPantalla() {
+  while (tactilApretado() || digitalRead(PIN_BOTON) == LOW) delay(10);
+  lienzo.deleteSprite();
+  lcd.fillScreen(0);
+  wifiBotonDibujado = -1;
+  enableLoopWDT();
 }
 
 // Pantalla completa de WiFi. Vuelve cuando conecta o cuando se toca "Volver".
@@ -300,10 +329,7 @@ void pantallaWifi() {
     delay(3000);
     return;
   }
-  lienzo.setColorDepth(16);
-  lienzo.setPsram(true);
-  if (!lienzo.createSprite(480, 800)) { Serial.println("Sin memoria para la pantalla de WiFi"); return; }
-  disableLoopWDT();
+  if (!wifiAbrirPantalla()) return;
   for (;;) {
     bool sinClave = false;
     String red = wifiElegirRed(sinClave);
@@ -311,9 +337,5 @@ void pantallaWifi() {
     if (sinClave ? wifiProbar(red, "") : wifiPedirClave(red)) break;
   }
   if (WiFi.status() != WL_CONNECTED) wifiConfigurado = wifiConectarGuardada();   // la de antes
-  while (tactilApretado() || digitalRead(PIN_BOTON) == LOW) delay(10);
-  lienzo.deleteSprite();
-  lcd.fillScreen(0);
-  wifiBotonDibujado = -1;
-  enableLoopWDT();
+  wifiCerrarPantalla();
 }

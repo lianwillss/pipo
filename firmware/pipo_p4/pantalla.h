@@ -61,6 +61,9 @@ protected:
     }
   }
   size_t getInitDelay(size_t listno) const override { return listno == 2 ? 20 : 120; }
+public:
+  uint8_t* linea(int y) { return _lines_buffer[y]; }    // la memoria que se ve en la pantalla
+  esp_lcd_panel_handle_t manija() const { return _disp_panel_handle; }
 };
 
 class LGFX : public lgfx::LGFX_Device {
@@ -108,17 +111,60 @@ public:
     }
     setPanel(&_panel);
   }
+  uint8_t* linea(int y) { return _panel.linea(y); }
+  esp_lcd_panel_handle_t manija() const { return _panel.manija(); }
 };
 
 LGFX lcd;
 LGFX_Sprite spr(&lcd);   // se dibuja en memoria y se manda entero (sin parpadeo)
 
 const int ANCHO = 240, ALTO = 240;
+uint32_t msCuadro = 0;   // lo que tardó el último cuadro (se ve en la pantalla de WiFi)
 uint32_t COLOR_OJO;
 uint32_t COLOR_FONDO;
 
-// Manda el dibujo a la pantalla: ampliado x2 (480x480) y centrado
-inline void mostrar() { spr.pushRotateZoom(&lcd, 240, 400, 0, 2.0f, 2.0f); }
+// La pantalla avisa cada vez que termina un refresco (60 por segundo). Si se copia justo ahí,
+// nunca se ve medio cuadro viejo y medio nuevo, y la animación queda pareja.
+SemaphoreHandle_t finDeRefresco;
+
+bool IRAM_ATTR alTerminarRefresco(esp_lcd_panel_handle_t, esp_lcd_dpi_panel_event_data_t*, void*) {
+  BaseType_t despertar = pdFALSE;
+  xSemaphoreGiveFromISR(finDeRefresco, &despertar);
+  return despertar == pdTRUE;
+}
+
+void sincronizarPantalla() {                          // después de lcd.init()
+  finDeRefresco = xSemaphoreCreateBinary();
+  esp_lcd_dpi_panel_event_callbacks_t avisos = {};
+  avisos.on_frame_buf_complete = alTerminarRefresco;
+  esp_lcd_dpi_panel_register_event_callbacks(lcd.manija(), &avisos, NULL);
+}
+
+inline void esperarRefresco() {
+  xSemaphoreTake(finDeRefresco, 0);                   // uno viejo no sirve
+  xSemaphoreTake(finDeRefresco, pdMS_TO_TICKS(20));   // si no llegara el aviso, sigue igual
+}
+
+uint32_t msCopia = 0;                                 // lo que tarda en copiarse a la pantalla
+
+// Manda el dibujo a la pantalla: ampliado x2 (480x480) y centrado. Escribe directo en la
+// memoria de la pantalla (cada píxel, cuatro veces): pushRotateZoom calculaba los 230.400
+// de a uno. 'spr' tiene que estar en su mismo formato (RGB565 sin invertir bytes).
+// refrescos = cada cuántos de la pantalla sale un cuadro (1 = 60 por segundo, 2 = 30).
+inline void mostrar(int refrescos = 1) {
+  const uint16_t* dibujo = (const uint16_t*)spr.getBuffer();
+  if (!dibujo) return;
+  while (refrescos--) esperarRefresco();
+  if (lcd.getRotation()) { spr.pushRotateZoom(&lcd, lcd.width() / 2, lcd.height() / 2, 0, 2.0f, 2.0f); return; }
+  uint32_t inicio = millis();
+  for (int y = 0; y < ALTO; y++, dibujo += ANCHO) {
+    uint32_t* arriba = (uint32_t*)lcd.linea(160 + 2 * y);     // cada elemento son dos píxeles
+    uint32_t* abajo  = (uint32_t*)lcd.linea(161 + 2 * y);
+    for (int x = 0; x < ANCHO; x++) arriba[x] = abajo[x] = dibujo[x] * 0x10001u;
+  }
+  lcd.display(0, 160, 2 * ANCHO, 2 * ALTO);           // vacía la caché para que se vea
+  msCopia = millis() - inicio;
+}
 
 inline uint32_t rgb(uint8_t r, uint8_t g, uint8_t b) { return lcd.color888(r, g, b); }
 

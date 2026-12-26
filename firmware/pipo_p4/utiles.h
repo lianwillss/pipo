@@ -105,7 +105,7 @@ String alertaClima(bool soloLluvia = false, bool* esLluviaOut = nullptr) {
   if (kMin > 0 && (climaTemp - minT >= 5 || (minT <= 8 && climaTemp > 8))) {
     if (esLluviaOut) *esLluviaOut = false;
     char b[60];
-    snprintf(b, sizeof(b), "A las %d baja a %d grados, lleva campera", horaH[kMin], (int)lroundf(minT));
+    snprintf(b, sizeof(b), "A las %d baja a %d grados, lleva chaqueta", horaH[kMin], (int)lroundf(minT));
     return b;
   }
   return "";

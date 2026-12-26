@@ -7,7 +7,15 @@ volatile bool  climaOk     = false;
 volatile float climaTemp   = 0;
 volatile int   climaCodigo = -1;     // código del clima (WMO)
 volatile bool  climaEsDia  = true;
+volatile float climaSensacion = 0;   // cómo se siente la temperatura
+volatile uint32_t climaCuando = 0;   // cuándo llegó el último dato
 bool wifiConfigurado = false;
+extern Preferences prefs;            // está en juego.h
+
+// De dónde es el clima: la ciudad de config.h o la que se elija en la pantalla (queda guardada)
+volatile float climaLat = LATITUD, climaLon = LONGITUD;
+char climaCiudad[32] = CIUDAD;
+volatile bool climaPedido = false;               // cambió la ciudad: traer el clima ya
 
 // Pronóstico del día (máxima, mínima y lluvia)
 volatile bool  pronOk = false;
@@ -37,10 +45,12 @@ const char* descripcionClima(int c) {
   if (c < 0)          return "Sin datos";
   if (c == 0)         return "Despejado";
   if (c == 1)         return "Casi despejado";
-  if (esNublado(c))   return "Nublado";
+  if (c == 2)         return "Algo nublado";
+  if (c == 3)         return "Nublado";
   if (esNiebla(c))    return "Niebla";
   if (c >= 51 && c <= 57) return "Llovizna";
   if (esTormenta(c))  return "Tormenta";
+  if (c >= 80 && c <= 82) return "Chubascos";
   if (esLluvia(c))    return "Lluvia";
   if (esNieve(c))     return "Nieve";
   return "Variable";
@@ -80,72 +90,128 @@ int leerLista(const String& s, const char* clave, int desde, float* out, int n) 
   return i;
 }
 
-void actualizarClima() {
+// Lee "clave":"texto" (devuelve "" si no está antes de 'hasta')
+String leerTexto(const String& s, const char* clave, int desde, int hasta) {
+  int k = s.indexOf(clave, desde);
+  if (k < 0 || k >= hasta) return "";
+  k += strlen(clave);
+  int fin = s.indexOf('"', k);
+  return fin < 0 ? String("") : s.substring(k, fin);
+}
+
+// La letra de la pantalla no tiene tildes ni eñes: "Ñuñoa" se muestra "Nunoa"
+String sinTildes(const String& s) {
+  static const char TABLA[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYPsaaaaaaaceeeeiiiidnooooo/ouuuuypy";
+  String r;
+  for (size_t i = 0; i < s.length(); i++) {
+    uint8_t c = s[i];
+    if (c == 0xC3 && i + 1 < s.length()) r += TABLA[(uint8_t)s[++i] & 0x3F];   // UTF-8: Á a ÿ
+    else if (c < 128) r += (char)c;
+  }
+  return r;
+}
+
+// Descarga una dirección https. false = no se pudo
+bool bajar(const String& url, String& s) {
   WiFiClientSecure cliente;
   cliente.setInsecure();
   HTTPClient http;
-  String url = String("https://api.open-meteo.com/v1/forecast?latitude=") + String(LATITUD, 4) +
-               "&longitude=" + String(LONGITUD, 4) +
-               "&current=temperature_2m,weather_code,is_day"
-               "&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=4"
-               "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"
-               "&forecast_days=1&timezone=auto";
-  if (!http.begin(cliente, url)) return;
+  http.setConnectTimeout(8000);
+  http.setTimeout(8000);
+  if (!http.begin(cliente, url)) return false;
   int codigo = http.GET();
-  if (codigo == 200) {
-    String s = http.getString();
-    int i = s.indexOf("\"current\":{");
-    if (i >= 0) {
-      float temp = leerNumero(s, "\"temperature_2m\":", i);
-      float wc   = leerNumero(s, "\"weather_code\":", i);
-      float dia  = leerNumero(s, "\"is_day\":", i);
-      if (!isnan(temp) && !isnan(wc)) {
-        climaTemp   = temp;
-        climaCodigo = (int)wc;
-        climaEsDia  = isnan(dia) ? true : dia > 0.5f;
-        climaOk     = true;
-        Serial.printf("Clima: %.1f C, %s\n", temp, descripcionClima((int)wc));
-      }
-    }
-    int h = s.indexOf("\"hourly\":{");
-    if (h >= 0) {
-      float tt[HORAS_PRON], pp[HORAS_PRON], cc[HORAS_PRON];
-      int n = leerLista(s, "\"temperature_2m\":[", h, tt, HORAS_PRON);
-      leerLista(s, "\"precipitation_probability\":[", h, pp, HORAS_PRON);
-      leerLista(s, "\"weather_code\":[", h, cc, HORAS_PRON);
-      int t0 = s.indexOf("\"time\":[", h);
-      for (int k = 0; k < n; k++) {
-        int hh = -1;
-        if (t0 >= 0) {                               // cada hora viene como "2026-11-19T14:00"
-          int q = t0 + 8;
-          for (int salto = 0; salto <= k && q > 0; salto++) q = s.indexOf('T', q + 1);
-          if (q > 0) hh = s.substring(q + 1, q + 3).toInt();
-        }
-        horaH[k] = hh;
-        horaTemp[k] = tt[k];
-        horaLluvia[k] = isnan(pp[k]) ? 0 : pp[k];
-        horaCodigo[k] = isnan(cc[k]) ? -1 : (int)cc[k];
-      }
-      horasOk = n;
-    }
-    climaVersion++;
-    int d = s.indexOf("\"daily\":{");
-    if (d >= 0) {
-      float mx = leerNumero(s, "\"temperature_2m_max\":[", d);
-      float mn = leerNumero(s, "\"temperature_2m_min\":[", d);
-      float ll = leerNumero(s, "\"precipitation_probability_max\":[", d);
-      float co = leerNumero(s, "\"weather_code\":[", d);
-      if (!isnan(mx) && !isnan(mn)) {
-        pronMax = mx; pronMin = mn;
-        pronLluvia = isnan(ll) ? 0 : ll;
-        pronCodigo = isnan(co) ? -1 : (int)co;
-        pronOk = true;
-      }
-    }
-  } else {
-    Serial.printf("Clima: error %d\n", codigo);
-  }
+  if (codigo == 200) s = http.getString();
+  else Serial.printf("Error %d al consultar %s\n", codigo, url.substring(8, url.indexOf('/', 8)).c_str());
   http.end();
+  return codigo == 200;
+}
+
+// Pone la hora local con el desfase que informa el pronóstico (así cubre el horario de verano)
+void ponerDesfase(long segundos) {
+  long m = labs(segundos) / 60;
+  char zona[32];
+  snprintf(zona, sizeof(zona), "<%c%02ld%02ld>%s%ld:%02ld", segundos < 0 ? '-' : '+', m / 60, m % 60,
+           segundos < 0 ? "" : "-", m / 60, m % 60);
+  setenv("TZ", zona, 1);
+  tzset();
+}
+
+// Ciudad elegida en la pantalla
+void fijarCiudad(float lat, float lon, const String& nombre) {
+  prefs.putFloat("lat", lat);
+  prefs.putFloat("lon", lon);
+  prefs.putString("ciudad", nombre);
+  climaLat = lat;
+  climaLon = lon;
+  strlcpy(climaCiudad, nombre.c_str(), sizeof(climaCiudad));
+  climaOk = false;                                   // lo que había es de otro lugar
+  pronOk = false;
+  horasOk = 0;
+  climaPedido = true;
+}
+
+bool actualizarClima() {
+  String s;
+  if (!bajar(String("https://api.open-meteo.com/v1/forecast?latitude=") + String(climaLat, 4) +
+             "&longitude=" + String(climaLon, 4) +
+             "&current=temperature_2m,apparent_temperature,weather_code,is_day"
+             "&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=4"
+             "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code"
+             "&forecast_days=1&timezone=auto", s)) return false;
+  if (climaPedido) return false;                     // cambió la ciudad mientras llegaba
+  float desfase = leerNumero(s, "\"utc_offset_seconds\":", 0);
+  if (!isnan(desfase)) ponerDesfase(desfase);
+  int i = s.indexOf("\"current\":{");
+  if (i < 0) return false;
+  float temp = leerNumero(s, "\"temperature_2m\":", i);
+  float sens = leerNumero(s, "\"apparent_temperature\":", i);
+  float wc   = leerNumero(s, "\"weather_code\":", i);
+  float dia  = leerNumero(s, "\"is_day\":", i);
+  if (isnan(temp) || isnan(wc)) return false;
+  climaTemp      = temp;
+  climaSensacion = isnan(sens) ? temp : sens;
+  climaCodigo    = (int)wc;
+  climaEsDia     = isnan(dia) ? true : dia > 0.5f;
+  climaCuando    = millis();
+  climaOk        = true;
+  Serial.printf("Clima: %.1f C, %s\n", temp, descripcionClima((int)wc));
+
+  int h = s.indexOf("\"hourly\":{");
+  if (h >= 0) {
+    float tt[HORAS_PRON], pp[HORAS_PRON], cc[HORAS_PRON];
+    int n = leerLista(s, "\"temperature_2m\":[", h, tt, HORAS_PRON);
+    leerLista(s, "\"precipitation_probability\":[", h, pp, HORAS_PRON);
+    leerLista(s, "\"weather_code\":[", h, cc, HORAS_PRON);
+    int t0 = s.indexOf("\"time\":[", h);
+    for (int k = 0; k < n; k++) {
+      int hh = -1;
+      if (t0 >= 0) {                                 // cada hora viene como "2026-11-19T14:00"
+        int q = t0 + 8;
+        for (int salto = 0; salto <= k && q > 0; salto++) q = s.indexOf('T', q + 1);
+        if (q > 0) hh = s.substring(q + 1, q + 3).toInt();
+      }
+      horaH[k] = hh;
+      horaTemp[k] = tt[k];
+      horaLluvia[k] = isnan(pp[k]) ? 0 : pp[k];
+      horaCodigo[k] = isnan(cc[k]) ? -1 : (int)cc[k];
+    }
+    horasOk = n;
+  }
+  climaVersion++;
+  int d = s.indexOf("\"daily\":{");
+  if (d >= 0) {
+    float mx = leerNumero(s, "\"temperature_2m_max\":[", d);
+    float mn = leerNumero(s, "\"temperature_2m_min\":[", d);
+    float ll = leerNumero(s, "\"precipitation_probability_max\":[", d);
+    float co = leerNumero(s, "\"weather_code\":[", d);
+    if (!isnan(mx) && !isnan(mn)) {
+      pronMax = mx; pronMin = mn;
+      pronLluvia = isnan(ll) ? 0 : ll;
+      pronCodigo = isnan(co) ? -1 : (int)co;
+      pronOk = true;
+    }
+  }
+  return true;
 }
 
 void actualizarDolar() {
@@ -183,16 +249,17 @@ void tareaClima(void*) {
         Serial.println(WiFi.localIP());
         avisado = true;
       }
+      if (climaPedido) { climaPedido = false; proxClima = millis(); }
       uint32_t ahora = millis();
       if ((int32_t)(ahora - proxClima) >= 0) {
-        actualizarClima();
-        proxClima = millis() + (climaOk ? 15UL * 60 * 1000 : 60UL * 1000);   // cada 15 min
+        bool bien = actualizarClima();
+        proxClima = millis() + (bien ? 15UL * 60 * 1000 : 60UL * 1000);   // cada 15 min
       }
       if ((int32_t)(ahora - proxDolar) >= 0) {
         actualizarDolar();
         proxDolar = millis() + (dolarOk ? 10UL * 60 * 1000 : 2UL * 60 * 1000); // cada 10 min
       }
-      vTaskDelay(pdMS_TO_TICKS(5000));
+      vTaskDelay(pdMS_TO_TICKS(500));
     } else {
       avisado = false;
       vTaskDelay(pdMS_TO_TICKS(5000));
@@ -201,8 +268,6 @@ void tareaClima(void*) {
 }
 
 #include "c6.h"                                     // actualiza el chip WiFi si hace falta
-
-extern Preferences prefs;                           // está en juego.h
 
 // Conecta con la red guardada desde la pantalla (o la de config.h). false = no hay ninguna.
 bool wifiConectarGuardada() {
@@ -231,5 +296,10 @@ void iniciarRed() {
     wifiConfigurado = wifiConectarGuardada();
   }
   configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com");   // además inicia la red para la web
+  if (prefs.isKey("lat")) {                          // ciudad elegida en la pantalla
+    climaLat = prefs.getFloat("lat");
+    climaLon = prefs.getFloat("lon");
+    strlcpy(climaCiudad, prefs.getString("ciudad").c_str(), sizeof(climaCiudad));
+  }
   xTaskCreatePinnedToCore(tareaClima, "clima", 10240, NULL, 1, NULL, 0);
 }

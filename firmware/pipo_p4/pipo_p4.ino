@@ -7,7 +7,8 @@
 
   Modos (se cambian manteniendo apretada la pantalla o BOOT ~1 segundo, o desde la web):
     1. MASCOTA: ojos animados con humores. Toque corto = corazón y alegría.
-    2. RELOJ:   hora, fecha y clima de tu ciudad (necesita WiFi).
+    2. RELOJ:   hora, fecha y clima de tu ciudad (necesita WiFi). Toca el
+                nombre de la ciudad para cambiarla.
     3. JUEGO:   "Flappy PIPO". Toque = volar.
     4. IMAGEN:  muestra una imagen que subiste desde el panel web.
     (y TIMER: el temporizador, que aparece solo cuando lo iniciás)
@@ -17,7 +18,7 @@
   Desde el panel también le podés hablar (micrófono de Chrome).
 
   Antes de subir:
-    - Completá tu WiFi y tu ciudad en la pestaña config.h (red de 2.4 GHz)
+    - El WiFi (red de 2.4 GHz) y la ciudad se eligen en la pantalla
     - Placa: "esp32" de Espressif 3.x (Gestor de placas)
     - Librería: LovyanGFX 1.3 o más nueva (Gestor de librerías)
     - Herramientas:
@@ -59,10 +60,13 @@
 #include "utiles.h"
 #include "web.h"
 #include "wifi_pantalla.h"
+#include "ciudad_pantalla.h"
+
+SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // la búsqueda de ciudades usa https desde el bucle
 
 // ============================== BOTÓN ==================================
 // Toque corto: acción del modo.  Mantener ~1 s: cambiar de modo.
-bool btnAbajo = false, btnLargo = false;
+bool btnAbajo = false, btnLargo = false, btnEnCiudad = false;
 uint32_t btnDesde = 0, btnCambio = 0;
 
 void leerBoton(uint32_t ahora, bool dedo) {
@@ -73,8 +77,10 @@ void leerBoton(uint32_t ahora, bool dedo) {
     if (abajo) {
       btnDesde = ahora;
       btnLargo = false;
+      btnEnCiudad = dedo && modo == MODO_RELOJ && relojEnCiudad(tactilY) && WiFi.status() == WL_CONNECTED;
       if (modo == MODO_JUEGO) juegoAccion(ahora);   // en el juego responde al instante
     } else if (!btnLargo) {
+      if (btnEnCiudad) pedirCiudad = true;
       if (modo == MODO_MASCOTA) ojosTocar(ahora);
       if (modo == MODO_TIMER && timerTerminado) timerCancelar();   // apagar la alarma del timer
     }
@@ -136,7 +142,6 @@ void pantallaInicio() {
     }
     mostrar();
     ledArcoiris(t / 1300.0f);
-    delay(16);
   }
 }
 
@@ -147,6 +152,7 @@ void setup() {
   randomSeed(esp_random());
 
   lcd.init();
+  sincronizarPantalla();
   lcd.setRotation(0);         // 1, 2 o 3 para girar la pantalla
   lcd.setBrightness(brillo);
   tactilIniciar();
@@ -154,10 +160,10 @@ void setup() {
   COLOR_OJO   = rgb(0, 230, 255);   // celeste
   COLOR_FONDO = rgb(0, 0, 0);
 
-  spr.setColorDepth(16);
-  spr.setPsram(psramFound());
+  spr.setColorDepth(lgfx::color_depth_t::rgb565_nonswapped);   // el de la pantalla: ver mostrar()
+  spr.setPsram(false);                                          // la memoria interna es mucho más rápida
   if (!spr.createSprite(ANCHO, ALTO)) {
-    spr.setColorDepth(8);
+    spr.setPsram(true);
     spr.createSprite(ANCHO, ALTO);
   }
 
@@ -192,6 +198,7 @@ void loop() {
 
   bool dedo = tactilApretado();     // una sola vez por vuelta: cada llamada entrega un cambio
   if (dedo && enBotonWifi(tactilX, tactilY)) { pantallaWifi(); dedo = false; }
+  if (pedirCiudad) { pedirCiudad = false; pantallaCiudad(); dedo = false; }
   dibujarBotonWifi();
   webLoop();                        // primero la web, así 'ahora' nunca queda atrás
   uint32_t ahora = millis();
@@ -235,8 +242,7 @@ void loop() {
 
   dibujarMensaje(ahora);
   dibujarCartelModo(ahora);
-  mostrar();
-  // El juego avanza por cuadro: se frena para que no vaya más rápido que en la placa original
-  if (modo == MODO_JUEGO) while (millis() - ahora < MS_CUADRO_JUEGO) delay(1);
-  else delay(16);
+  uint32_t dibujado = millis() - ahora;
+  mostrar(modo == MODO_JUEGO ? 2 : 1);   // marca el ritmo: 60 cuadros por segundo; el juego, 30
+  msCuadro = dibujado + msCopia;
 }
