@@ -23,10 +23,13 @@ void tactilIniciar() {
   delay(10);
   digitalWrite(PIN_TOUCH_RST, HIGH);
   delay(50);
-  Wire.begin(PIN_TOUCH_SDA, PIN_TOUCH_SCL, 400000);
-  for (uint8_t dir : {0x5D, 0x14}) {
-    Wire.beginTransmission(dir);
-    if (Wire.endTransmission() == 0) { tactilDir = dir; break; }
+  Wire.begin(PIN_TOUCH_SDA, PIN_TOUCH_SCL, 100000);  // 100 kHz: lo que usa el fabricante
+  for (int intento = 0; intento < 10 && !tactilDir; intento++) {
+    for (uint8_t dir : {0x5D, 0x14}) {
+      Wire.beginTransmission(dir);
+      if (Wire.endTransmission() == 0) { tactilDir = dir; break; }
+    }
+    if (!tactilDir) delay(30);                       // recién reiniciado puede tardar en contestar
   }
   if (tactilDir) Serial.printf("Tactil GT911 en 0x%02X\n", tactilDir);
   else           Serial.println("No responde el tactil GT911 (revisa los pines en config.h)");

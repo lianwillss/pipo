@@ -4,9 +4,18 @@
 // =====================================================================
 #pragma once
 #include "esp32-hal-hosted.h"
+#include "esp_hosted_transport_config.h"
 #include "c6_firmware.h"
 
 extern Preferences prefs;                          // está en juego.h
+
+// El enlace con el C6 va a 20 MHz: a 40 (lo normal) no es fiable en todas las pantallas.
+// Funciona porque se compila con -Wl,--wrap=esp_hosted_sdio_set_config (ver AGENTS.md).
+extern "C" esp_err_t __real_esp_hosted_sdio_set_config(struct esp_hosted_sdio_config* conf);
+extern "C" esp_err_t __wrap_esp_hosted_sdio_set_config(struct esp_hosted_sdio_config* conf) {
+  conf->clock_freq_khz = 20000;
+  return __real_esp_hosted_sdio_set_config(conf);
+}
 
 void avisoC6(int porcentaje) {
   char avance[8];

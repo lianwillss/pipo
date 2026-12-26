@@ -208,19 +208,28 @@ extern Preferences prefs;                           // está en juego.h
 bool wifiConectarGuardada() {
   String red = prefs.getString("ssid", ""), clave = prefs.getString("clave", "");
   if (!red.length() && strcmp(WIFI_SSID, "TU_WIFI") != 0) { red = WIFI_SSID; clave = WIFI_PASS; }
-  if (!red.length()) return false;
+  if (!red.length() || !hostedIsInitialized()) return false;
   WiFi.begin(red.c_str(), clave.c_str());
   Serial.printf("Conectando al WiFi \"%s\"...\n", red.c_str());
   return true;
 }
 
 void iniciarRed() {
-  WiFi.mode(WIFI_STA);                              // se enciende siempre: hace falta para buscar redes
-  uint32_t mayor, menor, parche;
-  hostedGetSlaveVersion(&mayor, &menor, &parche);
-  Serial.printf("ESP32-C6: firmware %lu.%lu.%lu\n", mayor, menor, parche);
-  actualizarC6();
-  wifiConfigurado = wifiConectarGuardada();
-  configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com");
+  // Freno contra bucles: si la placa se reinició sola 3 veces seguidas, esta vez arranca sin WiFi
+  esp_reset_reason_t motivo = esp_reset_reason();
+  bool solo = motivo == ESP_RST_SW || motivo == ESP_RST_PANIC || motivo == ESP_RST_INT_WDT ||
+              motivo == ESP_RST_TASK_WDT || motivo == ESP_RST_WDT;
+  int caidas = solo ? prefs.getInt("caidas", 0) + 1 : 0;
+  prefs.putInt("caidas", caidas < 3 ? caidas : 0);
+
+  if (caidas < 3) {
+    WiFi.mode(WIFI_STA);                            // se enciende siempre: hace falta para buscar redes
+    uint32_t mayor, menor, parche;
+    hostedGetSlaveVersion(&mayor, &menor, &parche);
+    Serial.printf("ESP32-C6: firmware %lu.%lu.%lu\n", mayor, menor, parche);
+    actualizarC6();
+    wifiConfigurado = wifiConectarGuardada();
+  }
+  configTzTime(ZONA_HORARIA, "pool.ntp.org", "time.google.com");   // además inicia la red para la web
   xTaskCreatePinnedToCore(tareaClima, "clima", 10240, NULL, 1, NULL, 0);
 }

@@ -7,38 +7,112 @@
 <style>
   body { margin: 0 auto; max-width: 480px; padding: 64px 24px; background: #000; color: #f5f5f5; font: 17px/1.6 system-ui, sans-serif; text-align: center; }
   h1 { font-size: 44px; line-height: 1.1; letter-spacing: -.02em; margin: 0 0 12px; }
-  p, li, #version { color: #8c8c8c; }
+  p, li, #version, #detalle { color: #a0a0a0; }
   b { color: #f5f5f5; font-weight: 600; }
-  esp-web-install-button { display: block; margin: 36px 0; }
-  esp-web-install-button:not(:defined) span { display: none; }
-  button { font: 600 18px system-ui, sans-serif; background: #f5f5f5; color: #000; border: 0; border-radius: 999px; padding: 16px 56px; cursor: pointer; }
-  button:hover { background: #fff; }
+  a { color: #f5f5f5; }
+  button { font: 600 18px system-ui, sans-serif; background: #f5f5f5; color: #000; border: 0; border-radius: 999px; padding: 16px 56px; margin-top: 20px; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
   button:focus-visible { outline: 3px solid #30d158; outline-offset: 4px; }
+  progress { display: block; width: 100%; height: 6px; margin: 24px 0 0; accent-color: #30d158; }
+  progress[hidden] { display: none; }
+  #estado { color: #f5f5f5; min-height: 3.2em; margin: 20px 0 4px; }
+  #detalle { font-size: 13px; margin: 0 0 24px; overflow-wrap: anywhere; }
   ol { text-align: left; margin: 0; padding: 24px 0 0 22px; border-top: 1px solid #202020; }
   li { margin-bottom: 12px; }
   #version { display: block; margin-top: 32px; font-size: 13px; }
 </style>
-<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
 
 <h1>PIPO</h1>
 <p>Instálalo en tu pantalla Guition JC4880P443C desde el navegador.</p>
-<esp-web-install-button manifest="manifest.json">
-  <button slot="activate">Instalar</button>
-  <span slot="unsupported">Este navegador no puede instalar. Abre esta página con Chrome o Edge en un ordenador.</span>
-  <span slot="not-allowed">Abre esta página con https.</span>
-</esp-web-install-button>
+<button id="instalar" type="button">Instalar</button>
+<progress id="barra" max="100" value="0" hidden></progress>
+<div id="estado" role="status"></div>
+<div id="detalle"></div>
 
 <ol>
   <li>Conecta la pantalla al ordenador con un cable USB-C <b>de datos</b>.</li>
-  <li>Pulsa <b>Instalar</b> y elige el puerto.</li>
-  <li>Si no aparece o no conecta: mantén <b>BOOT</b>, toca <b>RESET</b>, suelta BOOT y prueba de nuevo.</li>
-  <li>La primera vez puede actualizar el chip WiFi un par de minutos. No la desenchufes.</li>
+  <li>Pulsa <b>Instalar</b> y elige el puerto que aparece al conectarla (suele decir <b>USB</b>).</li>
+  <li>Si no aparece ninguno, usa el <b>otro puerto USB-C</b> de la pantalla. En Windows, si tampoco, instala el <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">driver CH340</a>.</li>
+  <li>Si no conecta: mantén <b>BOOT</b>, toca <b>RESET</b>, suelta BOOT y pulsa Instalar otra vez.</li>
+  <li>Al terminar verás el logo. La primera vez puede actualizar el chip WiFi un par de minutos: no la desenchufes.</li>
   <li>Elige tu red WiFi en la pantalla y escribe la clave (solo redes de 2,4 GHz).</li>
 </ol>
 
-<span id="version" role="status">Buscando la última versión…</span>
-<script>
-  fetch("manifest.json", { cache: "no-store" }).then(r => r.json())
-    .then(m => version.textContent = "Versión " + m.version)
-    .catch(() => version.textContent = "No se pudo leer la versión. Recarga la página.");
+<span id="version"></span>
+
+<script type="module">
+import { ESPLoader, Transport } from "https://unpkg.com/esptool-js@0.7.1/bundle.js";
+
+const $ = (id) => document.getElementById(id);
+const boton = $("instalar"), barra = $("barra");
+const decir = (texto, detalle = "") => { $("estado").textContent = texto; $("detalle").textContent = detalle; };
+class Aviso extends Error {}
+
+const manifiesto = fetch("manifest.json", { cache: "no-store" }).then((r) => r.json());
+manifiesto.then((m) => { $("version").textContent = "Versión " + m.version; })
+  .catch(() => { $("version").textContent = "No se pudo leer la versión. Recarga la página."; });
+
+if (!("serial" in navigator)) {
+  boton.disabled = true;
+  decir("Este navegador no puede instalar. Abre esta página con Chrome o Edge en un ordenador.");
+}
+
+boton.addEventListener("click", async () => {
+  let puerto;
+  try { puerto = await navigator.serial.requestPort(); }
+  catch { return; }                                   // cerró la ventana sin elegir
+  boton.disabled = true;
+  barra.hidden = true;
+  const transporte = new Transport(puerto);
+  const cargador = new ESPLoader({ transport: transporte, baudrate: 115200 });
+  try {
+    decir("Conectando…");
+    await cargador.main();
+    await cargador.flashId();
+    if (cargador.chip.CHIP_NAME !== "ESP32-P4")
+      throw new Aviso(`Ese puerto es de un ${cargador.chip.CHIP_NAME}, no de la pantalla. Usa el otro puerto.`);
+
+    // La pantalla existe con dos generaciones de chip y cada una lleva su programa
+    const rev = await cargador.chip.getChipRevision(cargador);        // 103 = v1.3
+    const chip = `ESP32-P4 v${Math.floor(rev / 100)}.${rev % 100}`;
+    const carpeta = rev < 200 ? "v1" : rev > 300 && rev < 400 ? "v3" : null;   // lo que admite cada compilación
+    if (!carpeta) throw new Aviso(`Tu chip es un ${chip} y todavía no hay versión para él.`);
+
+    decir("Descargando…", chip);
+    const { version, partes } = await manifiesto;
+    const fileArray = await Promise.all(partes.map(async ([archivo, address]) => {
+      const r = await fetch(`${carpeta}/${archivo}?v=${encodeURIComponent(version)}`);
+      if (!r.ok) throw new Aviso("No se pudo descargar el programa. Revisa tu internet y prueba otra vez.");
+      return { address, data: new Uint8Array(await r.arrayBuffer()) };
+    }));
+
+    decir("Instalando. No desconectes el cable ni cierres esta pestaña.", chip);
+    barra.value = 0;
+    barra.hidden = false;
+    const total = fileArray.reduce((suma, f) => suma + f.data.length, 0);
+    let hechos = 0;
+    await cargador.writeFlash({
+      fileArray, flashSize: "keep", flashMode: "keep", flashFreq: "keep", eraseAll: false, compress: true,
+      reportProgress: (i, escritos, de) => {
+        const tam = fileArray[i].data.length;
+        barra.value = (hechos + (escritos / de) * tam) / total * 100;
+        if (escritos === de) hechos += tam;
+      },
+    });
+
+    await transporte.setRTS(true);                    // reinicio, como lo hace ESP Web Tools
+    await new Promise((ok) => setTimeout(ok, 100));
+    await cargador.after();
+    barra.value = 100;
+    decir("Listo. Mira la pantalla: si sigue negra, pulsa RESET.", chip);
+  } catch (e) {
+    console.error(e);
+    if (e instanceof Aviso) decir(e.message);
+    else decir("No se pudo instalar. Cierra otros programas que usen el puerto, haz lo de BOOT y RESET y pulsa Instalar otra vez.",
+               String(e && e.message || e));
+  } finally {
+    await transporte.disconnect().catch(() => {});
+    boton.disabled = false;
+  }
+});
 </script>

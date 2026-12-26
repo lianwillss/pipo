@@ -16,3 +16,4 @@ desktop.ini
 # Datos personales: si hacés una copia de config.h con tu WiFi, llamala así
 config_local.h
 secretos.h
+.impeccable/

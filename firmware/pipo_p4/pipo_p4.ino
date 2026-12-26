@@ -169,9 +169,9 @@ void setup() {
   if (!fsOk) Serial.println("Sin memoria para imagenes: elegi Partition Scheme 'Huge APP'.");
   utilesIniciar();                  // dólar, alertas, notas, lista de compras, súper
 
+  pantallaInicio();                 // antes que el WiFi: así se ve enseguida que arrancó
   iniciarRed();
   webIniciar();
-  pantallaInicio();
 
   uint32_t ahora = millis();
   ojosIniciar(ahora);
@@ -182,11 +182,14 @@ void setup() {
   Serial.println("PIPO listo. Mantene la pantalla o BOOT 1 s para cambiar de modo.");
   Serial.println("Letras: n f e t c s z a | m p r j i");
 
-  if (!wifiConfigurado && tactilDir) pantallaWifi();   // primera vez: elegir la red
+  if (!wifiConfigurado && tactilDir && hostedIsInitialized()) pantallaWifi();   // primera vez: elegir la red
 }
 
 // ================================ LOOP =================================
 void loop() {
+  static bool estable = false;      // un minuto andando: se olvidan los reinicios anteriores
+  if (!estable && millis() > 60000) { estable = true; prefs.putInt("caidas", 0); }
+
   if (tactilApretado() && enBotonWifi(tactilX, tactilY)) pantallaWifi();
   dibujarBotonWifi();
   webLoop();                        // primero la web, así 'ahora' nunca queda atrás

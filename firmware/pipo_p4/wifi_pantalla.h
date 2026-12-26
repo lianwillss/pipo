@@ -283,6 +283,15 @@ bool wifiPedirClave(const String& red) {
 
 // Pantalla completa de WiFi. Vuelve cuando conecta o cuando se toca "Volver".
 void pantallaWifi() {
+  if (!hostedIsInitialized()) {                    // insistir con un chip que no responde puede reiniciar
+    spr.fillScreen(COLOR_FONDO);
+    estiloTexto(&fonts::Font2, 1, rgb(200, 200, 210));
+    spr.drawString("El chip WiFi no responde", ANCHO / 2, 110);
+    spr.drawString("Apaga y vuelve a encender", ANCHO / 2, 135);
+    mostrar();
+    delay(3000);
+    return;
+  }
   lienzo.setColorDepth(16);
   lienzo.setPsram(true);
   if (!lienzo.createSprite(480, 800)) { Serial.println("Sin memoria para la pantalla de WiFi"); return; }

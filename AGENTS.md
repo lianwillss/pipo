@@ -7,11 +7,17 @@
 ## Compilar y publicar
 
 Al subir a `main`, `.github/workflows/compilar.yml` compila y publica el instalador web
-(`web/index.html`, ESP Web Tools) en https://lianwillss.github.io/pipo/.
+(`web/index.html`, esptool-js) en https://lianwillss.github.io/pipo/.
+
+La placa se vende con dos chips y cada uno lleva su compilación: `ChipVariant=prev3` (P4 v1.x,
+carpeta `v1/`) y `ChipVariant=postv3` (v3.1+, SKU 10150002-V3, carpeta `v3/`). La página lee la
+revisión y elige sola.
 
 ```bash
-arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=prev3,PSRAM=enabled,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc,USBMode=hwcdc" --build-path /tmp/pipo_p4 firmware/pipo_p4
+arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=prev3,PSRAM=enabled,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc,USBMode=hwcdc" --build-property "compiler.c.elf.extra_flags=-Wl,--wrap=esp_hosted_sdio_set_config" --build-path /tmp/pipo_p4 firmware/pipo_p4
 ```
+
+Sin ese `--wrap`, el enlace con el C6 va a 40 MHz en vez de 20 (ver `c6.h`).
 
 `c6.h` actualiza el C6 sin internet con `c6_firmware.h`, generado del `.bin` oficial (origen y
 SHA-256 en su cabecera). Si se cambia la versión del núcleo esp32, revisar `C6_VERSION`.
