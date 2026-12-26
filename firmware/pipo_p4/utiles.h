@@ -31,6 +31,7 @@ void colaActualizar(uint32_t ahora) {
 void avisar(const String& texto, uint32_t ms, uint8_t r, uint8_t g, uint8_t b) {
   encolarMensaje(texto, ms);
   alertaLed(4000, r, g, b);
+  if (!esDeNoche()) sonar(SONIDO_AVISO);
   uint32_t ahora = millis();
   if (modo == MODO_MASCOTA) {
     ponerHumorTemporal(SORPRENDIDO, 1200);

@@ -57,6 +57,8 @@ void webEstado() {
   j += ",\"auto\":" + String(modoAuto ? "true" : "false");
   j += ",\"record\":" + String(record);
   j += ",\"brillo\":" + String(brillo);
+  j += ",\"audio\":" + String(audioOk ? "true" : "false");
+  j += ",\"oido\":" + String(vozClave.length() ? "true" : "false");   // la clave no se devuelve
   j += ",\"hora\":" + jsonTexto(hora);
   j += ",\"climaOk\":" + String(climaOk ? "true" : "false");
   j += ",\"temp\":" + String((float)climaTemp, 1);
@@ -147,6 +149,7 @@ void webAuto() {
 void webBrillo() {
   int v = constrain(server.arg("v").toInt(), 10, 255);
   brillo = v;
+  despertar(millis());
   lcd.setBrightness(brillo);
   responderOk();
 }
@@ -178,6 +181,12 @@ void webAjustes() {
   if (server.hasArg("dolUmbral")) { dolarUmbral = constrain(server.arg("dolUmbral").toFloat(), 0.5f, 20.0f); prefs.putFloat("dolUmbral", dolarUmbral); }
   if (server.hasArg("super"))    { superActivo = si("super");     prefs.putBool("super", superActivo); }
   if (server.hasArg("superDia")) { superDia = constrain(server.arg("superDia").toInt(), 0, 6); prefs.putInt("superDia", superDia); }
+  if (server.hasArg("vozClave")) {
+    vozClave = server.arg("vozClave");
+    vozClave.trim();
+    prefs.putString("vozClave", vozClave);
+    if (vozClave.length()) mostrarMensaje("Ya puedo oirte: deja el dedo en mi cara y habla", 8000);
+  }
   responderOk();
 }
 
@@ -229,6 +238,7 @@ void webLista() {
 void webUtil() {
   String q = server.arg("que");
   uint32_t ahora = millis();
+  if (q == "sonido") { if (audioOk) { sonar(SONIDO_AVISO); responderOk(); } else responderError("sin audio"); return; }
   if (q == "dolar") mostrarMensaje(textoDolar(), 8000);
   else if (q == "alerta") { String a = alertaClima(); mostrarMensaje(a.length() ? a : String("Sin alertas para las proximas horas"), 9000); }
   else if (q == "super") superMostrar(ahora);

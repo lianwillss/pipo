@@ -51,6 +51,7 @@
 #include "imagenes.h"
 #include "pantalla.h"
 #include "tactil.h"
+#include "audio.h"
 #include "red.h"
 #include "led.h"
 #include "ojos.h"
@@ -61,6 +62,8 @@
 #include "bateria.h"
 #include "interfaz.h"
 #include "utiles.h"
+#include "ordenes.h"
+#include "voz.h"
 #include "web.h"
 #include "wifi_pantalla.h"
 #include "ciudad_pantalla.h"
@@ -69,9 +72,10 @@
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // la búsqueda de ciudades usa https desde el bucle
 
 // ========================== TOQUES Y BOTÓN =============================
-// La pantalla responde al apoyar el dedo. BOOT: corto = la acción del modo,
-// mantener ~1 s = cambiar de modo.
-bool dedoAntes = false, btnAbajo = false, btnLargo = false;
+// La pantalla responde al apoyar el dedo; si se queda en la cara, PIPO escucha
+// (voz.h) hasta que se suelta. BOOT: corto = la acción del modo, mantener ~1 s =
+// cambiar de modo.
+bool dedoAntes = false, btnAbajo = false, btnLargo = false, esperaVoz = false;
 uint32_t ultimoToque = 0, btnDesde = 0, btnCambio = 0;
 
 void accionModo(uint32_t ahora) {
@@ -86,7 +90,7 @@ void tocar(uint32_t ahora, int x, int y) {
     timerCancelar();
     if (enContenido(y)) return;
   }
-  if (!enContenido(y)) interfazTocar(zonaInterfaz(x, y), ahora);
+  if (!enContenido(y)) { despertar(ahora); interfazTocar(zonaInterfaz(x, y), ahora); }
   else if (modo == MODO_RELOJ) { if (relojEnCiudad(y) && WiFi.status() == WL_CONNECTED) pedirCiudad = true; }
   else if (modo == MODO_TIMER) { if (timerEnCancelar(x, y)) timerCancelar(); }
   else accionModo(ahora);
@@ -96,9 +100,12 @@ void leerToques(uint32_t ahora) {
   bool dedo = tactilApretado();     // una sola vez por vuelta: cada llamada entrega un cambio
   if (dedo && !dedoAntes && ahora - ultimoToque > 40) {
     ultimoToque = ahora;
+    esperaVoz = modo == MODO_MASCOTA && enContenido(tactilY);
     tocar(ahora, tactilX, tactilY);
   }
   dedoAntes = dedo;
+  if (!dedo) { esperaVoz = false; vozSuelta = true; }
+  else if (esperaVoz && ahora - ultimoToque > 600) { esperaVoz = false; vozEmpezar(); }
 
   bool abajo = digitalRead(PIN_BOTON) == LOW;
   if (abajo != btnAbajo && ahora - btnCambio > 30) {
@@ -181,6 +188,7 @@ void setup() {
   lcd.setRotation(0);         // 1, 2 o 3 para girar la pantalla
   lcd.setBrightness(brillo);
   tactilIniciar();
+  audioIniciar();
 
   COLOR_OJO   = rgb(0, 230, 255);   // celeste
   COLOR_FONDO = rgb(0, 0, 0);
@@ -199,6 +207,7 @@ void setup() {
   fsOk = LittleFS.begin(true);      // memoria para las imágenes subidas
   if (!fsOk) Serial.println("Sin memoria para imagenes: elegi Partition Scheme 'Huge APP'.");
   utilesIniciar();                  // dólar, alertas, notas, lista de compras, súper
+  vozClave = prefs.getString("vozClave", "");
 
   pantallaInicio();                 // antes que el WiFi: así se ve enseguida que arrancó
   iniciarRed();
@@ -216,6 +225,13 @@ void setup() {
   if (!wifiConfigurado && tactilDir && hostedIsInitialized()) pantallaWifi();   // primera vez: elegir la red
 }
 
+// Dormido y sin ningún globito: menos luz, para cuidar la batería
+void brilloActualizar(uint32_t ahora) {
+  bool dormido = modo == MODO_MASCOTA && humor == DURMIENDO && (int32_t)(mensajeHasta - ahora) <= 0;
+  uint8_t quiero = dormido ? min((int)brillo, BRILLO_DORMIDO) : brillo;
+  if (lcd.getBrightness() != quiero) lcd.setBrightness(quiero);
+}
+
 // ================================ LOOP =================================
 void loop() {
   static bool estable = false;      // un minuto andando: se olvidan los reinicios anteriores
@@ -225,6 +241,7 @@ void loop() {
   uint32_t ahora = millis();
   leerToques(ahora);
   leerSerie(ahora);
+  brilloActualizar(ahora);          // antes de las pantallas completas, que se ven con luz
   // las pantallas completas: PIPO espera ahí y al volver sigue en la vuelta siguiente
   if (pedirMas)    { pedirMas = false;    pantallaMas();    return; }
   if (pedirWifi)   { pedirWifi = false;   pantallaWifi();   return; }
@@ -233,6 +250,7 @@ void loop() {
   herramientasActualizar(ahora);    // temporizador
   bateriaActualizar(ahora);         // se mide cada 2 s
   utilesActualizar(ahora);          // alertas, aviso del súper, cola de mensajes
+  vozActualizar(ahora);             // respuesta a lo que se le dijo
 
   switch (modo) {
     case MODO_MASCOTA:

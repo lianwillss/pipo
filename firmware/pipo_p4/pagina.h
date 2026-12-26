@@ -68,7 +68,7 @@ const char PAGINA[] PROGMEM = R"PIPO(
   .mut{color:var(--mut);font-size:13px}
   p.mut{margin:0 0 12px}
   .fila{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
-  .fila > input[type=text]{flex:1;min-width:120px}
+  .fila > input[type=text],.fila > input[type=password]{flex:1;min-width:120px}
   .grande{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
 
   /* ---------- controles ---------- */
@@ -80,8 +80,8 @@ const char PAGINA[] PROGMEM = R"PIPO(
   .btn.chico{min-height:36px;padding:5px 11px;font-size:13px;border-radius:11px}
   .btn.full{width:100%;min-height:52px;font-size:16px}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-  input[type=text],input[type=number],input[type=time],select{min-height:44px;background:#06080b;border:1px solid var(--line2);border-radius:14px;padding:8px 14px;outline:none;min-width:0}
-  input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,select:focus{border-color:var(--acc)}
+  input[type=text],input[type=password],input[type=number],input[type=time],select{min-height:44px;background:#06080b;border:1px solid var(--line2);border-radius:14px;padding:8px 14px;outline:none;min-width:0}
+  input[type=text]:focus,input[type=password]:focus,input[type=number]:focus,input[type=time]:focus,select:focus{border-color:var(--acc)}
   input[type=number]{width:80px}
   input[type=range]{width:100%;height:28px;accent-color:var(--acc)}
   input[type=color]{width:52px;height:44px;border:1px solid var(--line2);border-radius:14px;background:#06080b;padding:4px;cursor:pointer}
@@ -401,6 +401,13 @@ const char PAGINA[] PROGMEM = R"PIPO(
       </div>
       <div class="fila"><button class="btn" id="vProbar"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg>Probar voz</button></div>
     </div>
+
+    <div class="card">
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></span><h2>Oído de PIPO</h2><span class="extra" id="oidoTxt"></span></div>
+      <p class="mut">Para hablarle sin el celular: deja el dedo en su cara, habla y suelta. Lo que digas ahí se envía a Groq para pasarlo a texto. Crea una clave gratis en console.groq.com y pégala aquí; queda guardada solo en PIPO.</p>
+      <div class="fila"><input type="password" id="vozClave" placeholder="gsk_..." autocomplete="off" aria-label="Clave de Groq"><button class="btn pri" id="vozGuardar">Guardar</button></div>
+      <div class="fila"><button class="btn" id="sonidoProbar"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg>Probar sonido</button></div>
+    </div>
   </div>
 </section>
 
@@ -594,6 +601,7 @@ async function actualizar(){
   $('#eHora').textContent = e.hora || '--:--';
   $('#eClima').textContent = e.climaOk ? `${Math.round(e.temp)}° · ${e.clima}` : 'sin clima todavía';
   $('#record').textContent = e.record;
+  $('#oidoTxt').textContent = !e.audio ? 'sin audio' : e.oido ? 'clave guardada' : 'sin clave';
   $('#auto').checked = e.auto;
   if(document.activeElement !== $('#brillo')){ $('#brillo').value = e.brillo; $('#brilloV').textContent = Math.round(e.brillo / 2.55) + '%'; }
   $$('.modos button').forEach(b=>b.classList.toggle('activo', b.dataset.m===e.modo));
@@ -613,6 +621,15 @@ $('#auto').onchange = e => api('/api/auto?on='+(e.target.checked?1:0));
 $$('.btnMimo').forEach(b => b.onclick = async()=>{ await api('/api/mimo'); toast('Mimo enviado'); actualizar(); });
 $('#brillo').oninput = e => { $('#brilloV').textContent = Math.round(e.target.value / 2.55) + '%'; };
 $('#brillo').onchange = e => api('/api/brillo?v='+e.target.value);
+$('#vozGuardar').onclick = async () => {
+  const clave = $('#vozClave').value.trim();
+  const r = await api('/api/ajustes', 'POST', new URLSearchParams({ vozClave: clave }));
+  if (r && r.ok) { $('#vozClave').value = ''; toast(clave ? 'Clave guardada en PIPO' : 'Clave borrada'); actualizar(); }
+};
+$('#sonidoProbar').onclick = async () => {
+  const r = await api('/api/util?que=sonido');
+  if (r) toast(r.ok ? 'Debería sonar en el parlante' : 'PIPO no encuentra su audio');
+};
 
 async function ponerColor(c){ await api('/api/color?c='+c.replace('#','')); actualizar(); }
 $$('#colores .color').forEach(b=>b.onclick=()=>ponerColor(b.dataset.c));

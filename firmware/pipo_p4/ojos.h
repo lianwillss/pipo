@@ -53,6 +53,12 @@ void ojosTocar(uint32_t ahora) {
   }
 }
 
+// Tocaron algo que no es la cara (barra, menú, brillo): se despierta sin sobresalto
+void despertar(uint32_t ahora) {
+  ultimaInteraccion = ahora;
+  if (humor == DURMIENDO) ponerHumor(NORMAL);
+}
+
 void ojosIniciar(uint32_t ahora) {
   ultimaInteraccion = ahora;
   proxParpadeo = ahora + 1500;

@@ -16,7 +16,7 @@ Este repositorio acompaña la serie **"Día N armando a PIPO"**. Esta es la vers
 
 Se instala desde el navegador (Chrome o Edge en un ordenador): **https://lianwillss.github.io/pipo/**
 
-El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. El clima viene de fábrica en Santiago de Chile; otra ciudad o comuna se elige tocando su nombre en el modo reloj. La voz funciona desde el panel, con el micrófono del celular o la computadora: el de la placa no se usa.
+El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. El clima viene de fábrica en Santiago de Chile; otra ciudad o comuna se elige tocando su nombre en el modo reloj. La voz funciona desde el panel, con el micrófono del celular o la computadora, y también con el micrófono de la placa.
 
 En la pantalla:
 
@@ -25,6 +25,9 @@ En la pantalla:
 - **Arriba:** el clima lleva al reloj y el icono de WiFi abre las redes.
 - **Batería** (opcional, celda de litio de 3,7 V en el conector de la placa): el icono de arriba muestra el porcentaje y avisa cuando queda poca. No distingue si está cargando. Antes de enchufarla, comprueba el + y el −.
 - **Tocar el centro:** en la cara, un corazón; en el juego, saltar; en las fotos, la siguiente.
+- **Hablarle sin el celular:** deja el dedo en la cara, habla y suelta. Antes hay que crear una clave gratuita en [Groq](https://console.groq.com) y pegarla en el panel (pestaña PIPO, «Oído de PIPO»). Lo que digas en ese momento se envía a Groq para pasarlo a texto. Entiende temporizador, lista de compras, notas, hora, clima, dólar, color de ojos, brillo y cambio de modo.
+- **Sonido** (con un parlante en el conector de la placa): el temporizador suena hasta que lo tocas (o un minuto) y los avisos dan un pitido (de noche no).
+- **Al dormirse** baja la luz de la pantalla; vuelve al tocarla.
 - **Botón BOOT:** corto hace lo mismo que tocar; mantenido cambia de modo.
 
 ---
@@ -119,7 +122,7 @@ PIPO/
 
 - **¿Necesita internet?** Para el panel y la voz, solo el WiFi de tu casa. Para la hora, el clima y el dólar, sí necesita internet. El reconocimiento de voz de Chrome también usa internet.
 - **¿Funciona con WiFi de 5 GHz?** No, el ESP32-S3 solo usa 2.4 GHz.
-- **¿Tiene micrófono propio?** Todavía no: usa el de la compu o el del celular desde el panel.
+- **¿Tiene micrófono propio?** La versión ESP32-S3 no: usa el de la compu o el del celular desde el panel. La Guition sí (ver más arriba).
 - **¿Usa inteligencia artificial?** No, entiende comandos fijos (con muchas formas de decir cada uno). Está en pruebas para próximos días.
 - **Algo no anda.** Fijate en *Problemas frecuentes* del [Manual de uso](docs/PIPO_Manual_de_uso.pdf) (sección 9).
 

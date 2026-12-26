@@ -116,6 +116,8 @@ void timerDibujar(uint32_t ahora) {
 // ============================ GENERAL ==================================
 void herramientasActualizar(uint32_t ahora) {
   timerActualizar(ahora);
+  static uint32_t ultimaAlarma = 0;              // suena hasta que se toque (o al minuto)
+  if (timerTerminado && ahora - ultimaAlarma >= 1200) { ultimaAlarma = ahora; sonar(SONIDO_ALARMA); }
 }
 
 // Devuelve true si el LED lo maneja un aviso (timer terminado, alerta)

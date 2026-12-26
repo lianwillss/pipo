@@ -38,6 +38,16 @@
 #define PIN_TOUCH_RST  3
 #define PIN_BATERIA    53         // mide la batería (las resistencias ya están en la placa)
 
+// Audio: códec ES8311 (usa el mismo I2C que el táctil) y amplificador del parlante
+#define PIN_I2S_MCLK   13
+#define PIN_I2S_BCLK   12
+#define PIN_I2S_LRCK   10
+#define PIN_I2S_DOUT   9          // hacia el códec (parlante)
+#define PIN_I2S_DIN    48         // desde el códec (micrófono)
+#define PIN_AMPLI      11         // enciende el amplificador
+
+#define BRILLO_DORMIDO 30         // luz de la pantalla mientras PIPO duerme (0 a 255)
+
 // ---------- Botón y LED de la placa ----------
 #define PIN_BOTON   35            // botón BOOT de la placa (tocar la pantalla hace lo mismo)
 #define PIN_LED_RGB -1            // no se conoce un LED RGB en esta placa (-1 = desactivado)

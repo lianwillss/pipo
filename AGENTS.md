@@ -51,6 +51,19 @@ en IRAM): marca el ritmo del bucle (60 cuadros por segundo; el juego, 30).
 github.com/ultramcu/guition-jc4880p443c-i-w). El cargador IP5306 no tiene señales hacia el P4: no
 se sabe si está cargando, y sin batería la lectura puede dar llena. 4,2 V = 100 %, 3,0 V = 0 %.
 
+## Audio y voz
+
+- `audio.h`: códec ES8311 (I2C 0x18, comparte bus con el táctil; `Wire` bloquea por transferencia),
+  I2S 16 kHz mono (MCLK13/BCLK12/LRCK10/DOUT9/DIN48), amplificador GPIO11 (encendido solo al
+  sonar). Registros según `es8311.c` de esp-bsp. El LDO VO4 se enciende a 3,3 V por si alimenta
+  GPIO39-48. Pines según la comunidad.
+- `voz.h`: dedo apoyado en la cara (>0,6 s) graba hasta soltar (máx. 8 s) en una tarea aparte y lo
+  manda a Groq (`whisper-large-v3-turbo`, TLS con las raíces del SDK). La clave se carga desde el
+  panel (`/api/ajustes`, `vozClave`) y queda en Preferences: nunca va al código (el repo y los
+  binarios son públicos). Sin clave no se envía nada.
+- `ordenes.h` interpreta el texto; el panel tiene su propio intérprete, más amplio, en `pagina.h`.
+- Dormido y sin globito, el brillo baja a `BRILLO_DORMIDO` (`brilloActualizar`).
+
 ## Clima
 
 De fábrica, Santiago de Chile (`config.h`); la ciudad se cambia en la pantalla
@@ -67,8 +80,9 @@ De fábrica, Santiago de Chile (`config.h`); la ciudad se cambia en la pantalla
 - El rediseño de pantalla y panel (26-12) está probado solo en la Mac; falta verlo en la placa.
 - La batería y la copia por filas están probadas solo en la Mac: falta comparar en la placa el
   voltaje del pie de WiFi con un multímetro.
-- Voz: solo por el panel (micrófono de Chrome). El micrófono de la placa (ES8311 en I2C 0x18;
-  I2S MCLK13/BCLK12/LRCK10/DOUT9/DIN48, ampli GPIO11; datos de la comunidad) no se usa. ESP-SR no
-  reconoce órdenes en español.
+- Brillo al dormir, sonido y voz con el micrófono de la placa (26-12): probados solo en la Mac, con
+  audio y servicio de mentira. En la placa falta «Probar sonido» (panel, necesita parlante), ver si
+  oye (si no, el globito dice el nivel) y la conexión con Groq. ESP-SR no reconoce órdenes en
+  español, por eso la voz va a internet.
 - Riesgo: si el C6 de fábrica (ESP-Hosted 2.3.0 según terceros) no llega a responder al host
   2.13.1, PIPO no puede actualizarlo.
