@@ -26,6 +26,11 @@ SHA-256 en su cabecera). Si se cambia la versión del núcleo esp32, revisar `C6
 
 ## Estado
 
-- Sin probar en hardware: la placa no está a mano.
+- La placa no está a mano: la prueba un amigo. El 2026-12-26 la instaló desde la web y arrancó.
+- Táctil: fallaba porque se leía una vez por cuadro. Ahora lo lee una tarea (`tactil.h`); falta
+  confirmarlo en la placa.
+- Voz: solo por el panel (micrófono de Chrome). El micrófono de la placa (ES8311 en I2C 0x18;
+  I2S MCLK13/BCLK12/LRCK10/DOUT9/DIN48, ampli GPIO11; datos de la comunidad) no se usa. ESP-SR no
+  reconoce órdenes en español.
 - Riesgo: si el C6 de fábrica (ESP-Hosted 2.3.0 según terceros) no llega a responder al host
   2.13.1, PIPO no puede actualizarlo.

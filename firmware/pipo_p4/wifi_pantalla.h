@@ -138,6 +138,9 @@ String wifiElegirRed(bool& sinClave) {
     snprintf(pie, sizeof(pie), "Chip WiFi (C6): v%lu.%lu.%lu",
              (unsigned long)mayor, (unsigned long)menor, (unsigned long)parche);
     wifiTexto(pie, 240, 786, W_GRIS, &fonts::FreeSans9pt7b);
+    if (WiFi.status() == WL_CONNECTED)             // la dirección para abrir el panel desde el celular
+      wifiTexto(("Panel: http://" + WiFi.localIP().toString()).c_str(), 24, 88, W_GRIS,
+                &fonts::FreeSans9pt7b, textdatum_t::middle_left);
     lienzo.pushSprite(0, 0);
 
     int x, y;
@@ -248,12 +251,15 @@ bool wifiPedirClave(const String& red) {
   int pagina = 0, tecla = T_NADA;
   bool mayus = false;
   uint32_t borradoEn = 0, espera = 0;              // para repetir el borrado
+  int apoyoX = 0, apoyoY = 0;                      // dónde se eligió la tecla
 
   while (tactilApretado()) delay(10);              // el dedo que eligió la red
   wifiPintarTeclado(red, clave, estado, colorEstado, pagina, mayus, tecla);
   while (digitalRead(PIN_BOTON) != LOW) {
     delay(10);
     if (tactilApretado()) {
+      if (tecla != T_NADA && tecla != T_BORRAR &&  // al levantar el dedo tiembla: no cambiar de tecla
+          abs(tactilX - apoyoX) < 14 && abs(tactilY - apoyoY) < 14) continue;
       int nueva = wifiTeclaEn(tactilX, tactilY, pagina);
       if (nueva == T_BORRAR && (tecla != T_BORRAR || millis() - borradoEn >= espera)) {
         espera = tecla == T_BORRAR ? 90 : 500;     // borra al tocar y sigue si se deja apretado
@@ -261,6 +267,8 @@ bool wifiPedirClave(const String& red) {
         if (clave.length()) clave = clave.substring(0, clave.length() - 1);
       } else if (nueva == tecla) continue;
       tecla = nueva;
+      apoyoX = tactilX;
+      apoyoY = tactilY;
     } else if (tecla != T_NADA) {
       if (tecla == T_ATRAS) return false;
       if (tecla == T_MODO) { pagina = pagina ? 0 : 1; mayus = false; }

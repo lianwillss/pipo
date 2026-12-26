@@ -16,7 +16,7 @@ Este repositorio acompaña la serie **"Día N armando a PIPO"**. Esta es la vers
 
 Se instala desde el navegador (Chrome o Edge en un ordenador): **https://lianwillss.github.io/pipo/**
 
-El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. Todavía no se probó en una placa real.
+El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. La voz funciona desde el panel, con el micrófono del celular o la computadora: el de la placa no se usa.
 
 ---
 

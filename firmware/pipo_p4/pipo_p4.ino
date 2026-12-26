@@ -65,8 +65,8 @@
 bool btnAbajo = false, btnLargo = false;
 uint32_t btnDesde = 0, btnCambio = 0;
 
-void leerBoton(uint32_t ahora) {
-  bool abajo = digitalRead(PIN_BOTON) == LOW || (tactilApretado() && !enBotonWifi(tactilX, tactilY));
+void leerBoton(uint32_t ahora, bool dedo) {
+  bool abajo = digitalRead(PIN_BOTON) == LOW || (dedo && !enBotonWifi(tactilX, tactilY));
   if (abajo != btnAbajo && ahora - btnCambio > 30) {
     btnCambio = ahora;
     btnAbajo = abajo;
@@ -190,11 +190,12 @@ void loop() {
   static bool estable = false;      // un minuto andando: se olvidan los reinicios anteriores
   if (!estable && millis() > 60000) { estable = true; prefs.putInt("caidas", 0); }
 
-  if (tactilApretado() && enBotonWifi(tactilX, tactilY)) pantallaWifi();
+  bool dedo = tactilApretado();     // una sola vez por vuelta: cada llamada entrega un cambio
+  if (dedo && enBotonWifi(tactilX, tactilY)) { pantallaWifi(); dedo = false; }
   dibujarBotonWifi();
   webLoop();                        // primero la web, así 'ahora' nunca queda atrás
   uint32_t ahora = millis();
-  leerBoton(ahora);
+  leerBoton(ahora, dedo);
   leerSerie(ahora);
 
   herramientasActualizar(ahora);    // temporizador
