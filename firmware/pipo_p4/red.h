@@ -30,7 +30,7 @@ volatile int   horaCodigo[HORAS_PRON];
 volatile int   horasOk = 0;                  // cuántas horas válidas hay
 volatile uint32_t climaVersion = 0;          // sube cada vez que llega clima nuevo
 
-// Dólar blue (dolarapi.com)
+// Dólar en pesos chilenos (cl.dolarapi.com)
 volatile bool  dolarOk = false;
 volatile float dolarCompra = 0, dolarVenta = 0;
 volatile uint32_t dolarVersion = 0, dolarCuando = 0;
@@ -218,7 +218,7 @@ void actualizarDolar() {
   WiFiClientSecure cliente;
   cliente.setInsecure();
   HTTPClient http;
-  if (!http.begin(cliente, "https://dolarapi.com/v1/dolares/blue")) return;
+  if (!http.begin(cliente, "https://cl.dolarapi.com/v1/cotizaciones/usd")) return;
   int codigo = http.GET();
   if (codigo == 200) {
     String s = http.getString();
@@ -230,7 +230,7 @@ void actualizarDolar() {
       dolarOk = true;
       dolarCuando = millis();
       dolarVersion++;
-      Serial.printf("Dolar blue: %.0f / %.0f\n", dolarCompra, dolarVenta);
+      Serial.printf("Dolar: %.0f / %.0f\n", dolarCompra, dolarVenta);
     }
   } else {
     Serial.printf("Dolar: error %d\n", codigo);

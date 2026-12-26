@@ -75,6 +75,7 @@ void webEstado() {
   j += "\"activo\":" + String(timerActivo ? "true" : "false");
   j += ",\"fin\":" + String(timerTerminado ? "true" : "false");
   j += ",\"rest\":" + String((unsigned long)tRest);
+  j += ",\"dur\":" + String((unsigned long)(timerDur / 1000));
   j += ",\"etq\":" + jsonTexto(timerEtiqueta);
   j += "}";
 

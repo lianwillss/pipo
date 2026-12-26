@@ -1,6 +1,7 @@
 // =====================================================================
 //  PANTALLA 4.3" 480x800 MIPI-DSI (ST7701S) · Guition JC4880P443C
-//  PIPO sigue dibujando en 240x240 y se amplía x2 en el centro.
+//  PIPO sigue dibujando en 240x240 y se amplía x2 en el centro; las franjas de
+//  arriba y abajo son la barra y el menú (interfaz.h).
 // =====================================================================
 #pragma once
 
@@ -180,4 +181,66 @@ void estiloTexto(const lgfx::IFont* fuente, float tam, uint32_t color,
 // Dibuja una imagen (de imagenes.h) centrada en (cx, cy)
 void dibujarImagen(const Imagen& im, int cx, int cy) {
   spr.drawPng(im.datos, im.largo, cx - im.ancho / 2, cy - im.alto / 2);
+}
+
+// Mezcla dos colores (0xRRGGBB): t = 0 da 'a', t = 1 da 'b'
+inline uint32_t mezclar(uint32_t a, uint32_t b, float t) {
+  uint8_t c[3];
+  for (int i = 0; i < 3; i++) {
+    int x = a >> (16 - 8 * i) & 255, y = b >> (16 - 8 * i) & 255;
+    c[i] = x + (y - x) * t;
+  }
+  return rgb(c[0], c[1], c[2]);
+}
+
+// Números de trazo redondeado (reloj, temporizador y puntos). Cada uno es una línea en una
+// caja de 100x100: pares x, y; -1 empieza otro trazo y -2 termina.
+const int8_t N0[] = { 0,30, 2,22, 7,15, 15,9, 25,4, 37,1, 50,0, 63,1, 75,4, 85,9, 93,15, 98,22,
+  100,30, 100,70, 98,78, 93,85, 85,91, 75,96, 63,99, 50,100, 37,99, 25,96, 15,91, 7,85, 2,78, 0,70,
+  0,30, -2 };
+const int8_t N1[] = { 18,20, 62,0, 62,100, -2 };
+const int8_t N2[] = { 3,22, 7,15, 14,9, 23,5, 35,1, 47,0, 60,1, 72,3, 83,7, 91,13, 96,19, 98,27,
+  96,34, 92,40, 0,100, 100,100, -2 };
+const int8_t N3[] = { 6,14, 12,9, 21,4, 32,1, 43,0, 55,1, 66,3, 76,6, 83,12, 88,18, 90,24, 89,31,
+  85,37, 78,42, 68,47, 58,49, 46,50, -1, 46,46, 60,47, 72,50, 83,54, 92,60, 97,67, 98,74, 96,81,
+  90,88, 81,93, 70,97, 56,99, 43,100, 29,99, 17,95, 6,90, 0,84, -2 };
+const int8_t N4[] = { 76,100, 76,0, 0,70, 100,70, -2 };
+const int8_t N5[] = { 92,0, 13,0, 7,48, 17,45, 28,40, 41,38, 55,38, 68,40, 79,45, 89,50, 95,57,
+  99,65, 98,74, 95,81, 88,88, 78,94, 66,98, 53,100, 40,100, 27,97, 15,93, 6,87, -2 };
+const int8_t N6[] = { 81,12, 69,4, 55,0, 42,1, 29,7, 18,18, 9,32, 4,48, 2,66, 2,70, -1, 98,70,
+  96,78, 92,85, 84,91, 74,96, 62,99, 50,100, 38,99, 26,96, 16,91, 8,85, 4,78, 2,70, 4,62, 8,55,
+  16,49, 26,44, 38,41, 50,40, 62,41, 74,44, 84,49, 92,55, 96,62, 98,70, -2 };
+const int8_t N7[] = { 0,0, 100,0, 36,100, -2 };
+const int8_t N8[] = { 91,25, 90,31, 86,38, 79,43, 70,47, 61,49, 50,50, 39,49, 30,47, 21,43, 14,38,
+  10,31, 9,25, 10,19, 14,12, 21,7, 29,3, 39,1, 50,0, 61,1, 70,3, 79,7, 86,12, 90,19, 91,25, -1,
+  100,73, 98,80, 93,86, 85,92, 75,96, 63,99, 50,100, 37,99, 25,96, 15,92, 7,86, 2,80, 0,73, 2,66,
+  7,60, 15,54, 25,50, 37,47, 50,46, 63,47, 75,50, 85,54, 93,59, 98,66, 100,73, -2 };
+const int8_t N9[] = { 19,88, 31,96, 45,100, 58,99, 71,93, 82,82, 91,68, 96,52, 98,34, 98,30, -1,
+  2,30, 4,22, 8,15, 16,9, 26,4, 38,1, 50,0, 62,1, 74,4, 84,9, 92,15, 96,22, 98,30, 96,38, 92,45,
+  84,51, 74,56, 62,59, 50,60, 38,59, 26,56, 16,51, 8,45, 4,38, 2,30, -2 };
+const int8_t* const NUMEROS[10] = { N0, N1, N2, N3, N4, N5, N6, N7, N8, N9 };
+
+// Escribe dígitos y ':' centrados en (cx, cy), de 'alto' píxeles y trazo de radio 'r'
+void dibujarNumero(const char* texto, float cx, float cy, float alto, float r, uint32_t color,
+                   uint32_t dosPuntos) {
+  float ancho = alto * 0.56f, espacio = alto * 0.14f + 2 * r, total = -espacio;
+  for (const char* c = texto; *c; c++) total += (*c == ':' ? 2 * r : ancho) + espacio;
+  float x = cx - total / 2, y = cy - alto / 2;
+  for (const char* c = texto; *c; c++) {
+    if (*c == ':') {
+      spr.fillSmoothCircle(x + r, y + alto * 0.3f, r * 1.15f, dosPuntos);
+      spr.fillSmoothCircle(x + r, y + alto * 0.7f, r * 1.15f, dosPuntos);
+      x += 2 * r + espacio;
+      continue;
+    }
+    if (*c >= '0' && *c <= '9') {
+      for (const int8_t* p = NUMEROS[*c - '0']; p[2] != -2; ) {
+        if (p[2] == -1) { p += 3; continue; }
+        spr.drawWideLine(x + p[0] * ancho / 100, y + p[1] * alto / 100,
+                         x + p[2] * ancho / 100, y + p[3] * alto / 100, r, color);
+        p += 2;
+      }
+    }
+    x += ancho + espacio;
+  }
 }

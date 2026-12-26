@@ -5,13 +5,14 @@
    Documentación completa: README.md y la carpeta docs/ del repositorio
   =====================================================================
 
-  Modos (se cambian manteniendo apretada la pantalla o BOOT ~1 segundo, o desde la web):
-    1. MASCOTA: ojos animados con humores. Toque corto = corazón y alegría.
+  Modos (se eligen en el menú de abajo, manteniendo BOOT ~1 segundo o desde la web):
+    1. CARA:    ojos animados con humores. Toque = corazón y alegría.
     2. RELOJ:   hora, fecha y clima de tu ciudad (necesita WiFi). Toca el
                 nombre de la ciudad para cambiarla.
     3. JUEGO:   "Flappy PIPO". Toque = volar.
-    4. IMAGEN:  muestra una imagen que subiste desde el panel web.
-    (y TIMER: el temporizador, que aparece solo cuando lo iniciás)
+    4. FOTOS:   las imágenes subidas desde el panel web. Toque = la siguiente.
+    (y TIMER: el temporizador, que aparece al iniciarlo)
+  El botón "Mas" tiene temporizador, color de ojos, brillo, ciudad, dólar, listas y WiFi.
 
   PANEL WEB: con la PC o el celular en el mismo WiFi, abrí
       http://pipo.local    (o la IP que aparece en el Monitor serie)
@@ -57,33 +58,56 @@
 #include "juego.h"
 #include "modos.h"
 #include "herramientas.h"
+#include "interfaz.h"
 #include "utiles.h"
 #include "web.h"
 #include "wifi_pantalla.h"
 #include "ciudad_pantalla.h"
+#include "menu_pantalla.h"
 
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);   // la búsqueda de ciudades usa https desde el bucle
 
-// ============================== BOTÓN ==================================
-// Toque corto: acción del modo.  Mantener ~1 s: cambiar de modo.
-bool btnAbajo = false, btnLargo = false, btnEnCiudad = false;
-uint32_t btnDesde = 0, btnCambio = 0;
+// ========================== TOQUES Y BOTÓN =============================
+// La pantalla responde al apoyar el dedo. BOOT: corto = la acción del modo,
+// mantener ~1 s = cambiar de modo.
+bool dedoAntes = false, btnAbajo = false, btnLargo = false;
+uint32_t ultimoToque = 0, btnDesde = 0, btnCambio = 0;
 
-void leerBoton(uint32_t ahora, bool dedo) {
-  bool abajo = digitalRead(PIN_BOTON) == LOW || (dedo && !enBotonWifi(tactilX, tactilY));
+void accionModo(uint32_t ahora) {
+  if (modo == MODO_MASCOTA) ojosTocar(ahora);
+  else if (modo == MODO_JUEGO) juegoAccion(ahora);
+  else if (modo == MODO_IMAGEN) siguienteImagen();
+  else if (modo == MODO_TIMER && timerTerminado) timerCancelar();
+}
+
+void tocar(uint32_t ahora, int x, int y) {
+  if (modo == MODO_TIMER && timerTerminado) {          // cualquier toque apaga la alarma
+    timerCancelar();
+    if (enContenido(y)) return;
+  }
+  if (!enContenido(y)) interfazTocar(zonaInterfaz(x, y), ahora);
+  else if (modo == MODO_RELOJ) { if (relojEnCiudad(y) && WiFi.status() == WL_CONNECTED) pedirCiudad = true; }
+  else if (modo == MODO_TIMER) { if (timerEnCancelar(x, y)) timerCancelar(); }
+  else accionModo(ahora);
+}
+
+void leerToques(uint32_t ahora) {
+  bool dedo = tactilApretado();     // una sola vez por vuelta: cada llamada entrega un cambio
+  if (dedo && !dedoAntes && ahora - ultimoToque > 40) {
+    ultimoToque = ahora;
+    tocar(ahora, tactilX, tactilY);
+  }
+  dedoAntes = dedo;
+
+  bool abajo = digitalRead(PIN_BOTON) == LOW;
   if (abajo != btnAbajo && ahora - btnCambio > 30) {
     btnCambio = ahora;
     btnAbajo = abajo;
     if (abajo) {
       btnDesde = ahora;
       btnLargo = false;
-      btnEnCiudad = dedo && modo == MODO_RELOJ && relojEnCiudad(tactilY) && WiFi.status() == WL_CONNECTED;
       if (modo == MODO_JUEGO) juegoAccion(ahora);   // en el juego responde al instante
-    } else if (!btnLargo) {
-      if (btnEnCiudad) pedirCiudad = true;
-      if (modo == MODO_MASCOTA) ojosTocar(ahora);
-      if (modo == MODO_TIMER && timerTerminado) timerCancelar();   // apagar la alarma del timer
-    }
+    } else if (!btnLargo && modo != MODO_JUEGO) accionModo(ahora);
   }
   if (btnAbajo && !btnLargo && ahora - btnDesde > 800) {
     btnLargo = true;
@@ -128,15 +152,15 @@ void leerSerie(uint32_t ahora) {
 void pantallaInicio() {
   const Imagen& logo = img_logo_pipo;
   uint32_t inicio = millis();
-  while (millis() - inicio < 2600) {
+  while (millis() - inicio < 1500) {
     uint32_t t = millis() - inicio;
-    float avance = t < 700 ? t / 700.0f : 1.0f;            // el logo sube
+    float avance = t < 450 ? t / 450.0f : 1.0f;            // el logo sube
     float suave = 1 - (1 - avance) * (1 - avance);
     int y = 240 + (int)((95 - 240) * suave);
 
     spr.fillScreen(COLOR_FONDO);
     dibujarImagen(logo, ANCHO / 2, y);
-    if (t > 900) {                                        // aparece el slogan
+    if (t > 500) {                                        // aparece el slogan
       estiloTexto(&fonts::Font2, 1, rgb(200, 200, 210));
       spr.drawString("Pienso ideas, pongo onda", ANCHO / 2, 160);
     }
@@ -185,7 +209,7 @@ void setup() {
 
   enableLoopWDT();                  // si algo se traba más de 5 s, se reinicia solo
 
-  Serial.println("PIPO listo. Mantene la pantalla o BOOT 1 s para cambiar de modo.");
+  Serial.println("PIPO listo. Cambia de modo con el menu de abajo o manteniendo BOOT 1 s.");
   Serial.println("Letras: n f e t c s z a | m p r j i");
 
   if (!wifiConfigurado && tactilDir && hostedIsInitialized()) pantallaWifi();   // primera vez: elegir la red
@@ -196,14 +220,14 @@ void loop() {
   static bool estable = false;      // un minuto andando: se olvidan los reinicios anteriores
   if (!estable && millis() > 60000) { estable = true; prefs.putInt("caidas", 0); }
 
-  bool dedo = tactilApretado();     // una sola vez por vuelta: cada llamada entrega un cambio
-  if (dedo && enBotonWifi(tactilX, tactilY)) { pantallaWifi(); dedo = false; }
-  if (pedirCiudad) { pedirCiudad = false; pantallaCiudad(); dedo = false; }
-  dibujarBotonWifi();
   webLoop();                        // primero la web, así 'ahora' nunca queda atrás
   uint32_t ahora = millis();
-  leerBoton(ahora, dedo);
+  leerToques(ahora);
   leerSerie(ahora);
+  // las pantallas completas: PIPO espera ahí y al volver sigue en la vuelta siguiente
+  if (pedirMas)    { pedirMas = false;    pantallaMas();    return; }
+  if (pedirWifi)   { pedirWifi = false;   pantallaWifi();   return; }
+  if (pedirCiudad) { pedirCiudad = false; pantallaCiudad(); return; }
 
   herramientasActualizar(ahora);    // temporizador
   utilesActualizar(ahora);          // alertas, aviso del súper, cola de mensajes
@@ -241,7 +265,7 @@ void loop() {
   }
 
   dibujarMensaje(ahora);
-  dibujarCartelModo(ahora);
+  interfazDibujar();                // barra y menú (solo si cambiaron)
   uint32_t dibujado = millis() - ahora;
   mostrar(modo == MODO_JUEGO ? 2 : 1);   // marca el ritmo: 60 cuadros por segundo; el juego, 30
   msCuadro = dibujado + msCopia;

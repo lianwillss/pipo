@@ -12,223 +12,270 @@ const char PAGINA[] PROGMEM = R"PIPO(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e13">
+<meta name="theme-color" content="#040507">
 <title>PIPO</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0e13'/><rect x='12' y='18' width='16' height='26' rx='6' fill='%2322d3ee'/><rect x='36' y='18' width='16' height='26' rx='6' fill='%2322d3ee'/></svg>">
 <style>
   :root{
-    --bg:#0b0e13; --panel:#10141b; --card:#151a22; --card2:#1a2029; --line:#252c37; --line2:#313a47;
-    --txt:#e8edf3; --mut:#8d97a6; --acc:#22d3ee; --acc-t:#05232a; --rosa:#ff4fa0; --ok:#34d399; --mal:#f87171;
-    --ojo:#00e6ff; --r:16px;
+    --bg:#040507; --surf:#0d1016; --surf2:#141922; --surf3:#1c222d; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+    --txt:#f4f6fb; --mut:#8b93a7; --ok:#30d158; --mal:#ff5a5a; --rosa:#e83e83;
+    --ojo:#00e6ff; --acc:#00e6ff; --acc-t:#041217; --r:22px;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  html{-webkit-text-size-adjust:100%;color-scheme:dark}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background-image:radial-gradient(60rem 26rem at 50% -8rem,color-mix(in srgb,var(--ojo) 11%,transparent),transparent 70%);background-repeat:no-repeat}
   button,input,select{font:inherit;color:inherit}
+  button{-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   .oculto{display:none!important}
+  .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
   /* ---------- encabezado y pestañas ---------- */
-  header{position:sticky;top:0;z-index:20;background:rgba(11,14,19,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .barra{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:1.5px}
-  .marca .ojitos{display:flex;gap:4px;padding:7px 8px;background:#000;border-radius:9px;border:1px solid var(--line)}
-  .marca .ojitos i{width:8px;height:11px;border-radius:3px;background:var(--ojo);display:block}
-  .chipDia{background:var(--acc);color:var(--acc-t);font-weight:800;border-radius:999px;padding:3px 11px;font-size:13px;display:none}
+  header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 76%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .barra{max-width:1120px;margin:0 auto;padding:14px 18px 10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.5px}
+  .marca .ojitos{display:flex;gap:4px;padding:8px;background:#000;border-radius:12px;border:1px solid var(--line2)}
+  .marca .ojitos i{width:8px;height:12px;border-radius:3px;background:var(--ojo);box-shadow:0 0 8px var(--ojo);display:block}
+  .chipDia{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc);font-weight:800;border-radius:999px;padding:3px 11px;font-size:12px;display:none}
   .derecha{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .dirPipo{display:none;align-items:center;gap:6px}
   .dirPipo input{width:140px}
-  .enlace{color:var(--txt);text-decoration:none;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 11px;background:var(--card)}
-  .enlace:hover{border-color:var(--acc)}
-  .punto{width:10px;height:10px;border-radius:50%;background:#4b5563;flex:none}
-  .punto.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.15)}
-  nav.tabs{max-width:1180px;margin:0 auto;padding:0 18px 10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-  nav.tabs::-webkit-scrollbar{display:none}
-  .tab{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap}
-  .tab .e{font-size:17px}
-  .tab:hover{color:var(--txt);background:var(--card)}
-  .tab.activo{color:var(--txt);background:var(--card2);border-color:var(--line2)}
-  .tab .n{background:var(--acc);color:var(--acc-t);border-radius:999px;font-size:11px;padding:0 6px;font-weight:800;line-height:17px}
+  .estadoCon{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mut);background:var(--surf);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+  .punto{width:8px;height:8px;border-radius:50%;background:#4b5563;flex:none}
+  .punto.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+  nav.tabs{width:max-content;max-width:calc(100% - 24px);margin:0 auto 10px;padding:5px;display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:999px}
+  .tab{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 18px;border-radius:999px;border:0;background:none;cursor:pointer;color:var(--mut);font-weight:600;white-space:nowrap;transition:background .18s,color .18s}
+  .tab:hover{color:var(--txt)}
+  .tab.activo{background:var(--acc);color:var(--acc-t)}
 
-  main{max-width:1180px;margin:0 auto;padding:18px 18px 40px}
-  .vista{display:none;animation:entrar .25s ease}
+  main{max-width:1120px;margin:0 auto;padding:10px 18px 40px}
+  .vista{display:none;animation:entrar .28s cubic-bezier(.2,.8,.2,1)}
   .vista.activa{display:block}
-  @keyframes entrar{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));align-items:start}
+  @keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
   .ancho{grid-column:1/-1}
-  .grid.fijo{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
-  h3.sec{margin:26px 2px 12px;font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--mut);font-weight:700}
-  h3.sec:first-child{margin-top:4px}
+  .doble{grid-column:span 2}
+  .grid.fijo{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 
   /* ---------- tarjetas ---------- */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0}
-  .cab{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .card{background:linear-gradient(180deg,var(--surf),#090b10);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+  .cab{display:flex;align-items:center;gap:12px;margin:0 0 16px}
   .cab h2{margin:0;font-size:16px;font-weight:700}
   .cab .extra{margin-left:auto;color:var(--mut);font-size:13px;text-align:right}
-  .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none;
-       background:color-mix(in srgb,var(--t,#22d3ee) 16%,transparent);border:1px solid color-mix(in srgb,var(--t,#22d3ee) 28%,transparent)}
+  .ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--t,var(--acc));
+       background:color-mix(in srgb,var(--t,var(--acc)) 14%,transparent)}
   .mut{color:var(--mut);font-size:13px}
   p.mut{margin:0 0 12px}
-  .fila{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .fila{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
   .fila > input[type=text]{flex:1;min-width:120px}
-  .estado{color:var(--acc);font-weight:600;min-height:22px;margin-top:10px}
-  .grande{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.1}
+  .grande{font-size:40px;font-weight:800;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
 
   /* ---------- controles ---------- */
-  .btn{background:var(--card2);border:1px solid var(--line2);border-radius:11px;padding:9px 14px;cursor:pointer;font-weight:600;transition:.15s}
-  .btn:hover{border-color:var(--acc)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--surf3);border:1px solid var(--line);border-radius:14px;padding:8px 16px;cursor:pointer;font-weight:600;transition:transform .12s,border-color .15s,filter .15s}
+  .btn:hover{border-color:var(--line2);filter:brightness(1.12)}
   .btn:active{transform:scale(.97)}
-  .btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-t)}
-  .btn.rosa{background:var(--rosa);border-color:var(--rosa);color:#fff}
-  .btn.chico{padding:5px 9px;font-size:13px;border-radius:9px}
-  .btn.full{width:100%;padding:13px;font-size:16px}
+  .btn.pri{background:var(--acc);border-color:transparent;color:var(--acc-t)}
+  .btn.rosa{background:var(--rosa);border-color:transparent;color:#fff}
+  .btn.chico{min-height:36px;padding:5px 11px;font-size:13px;border-radius:11px}
+  .btn.full{width:100%;min-height:52px;font-size:16px}
   .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-  input[type=text],input[type=number],input[type=time],select{background:#0d1117;border:1px solid var(--line2);border-radius:11px;padding:9px 11px;outline:none;min-width:0}
+  input[type=text],input[type=number],input[type=time],select{min-height:44px;background:#06080b;border:1px solid var(--line2);border-radius:14px;padding:8px 14px;outline:none;min-width:0}
   input[type=text]:focus,input[type=number]:focus,input[type=time]:focus,select:focus{border-color:var(--acc)}
   input[type=number]{width:80px}
-  input[type=range]{width:100%;accent-color:var(--acc)}
-  input[type=color]{width:46px;height:40px;border:1px solid var(--line2);border-radius:11px;background:#0d1117;padding:3px;cursor:pointer}
+  input[type=range]{width:100%;height:28px;accent-color:var(--acc)}
+  input[type=color]{width:52px;height:44px;border:1px solid var(--line2);border-radius:14px;background:#06080b;padding:4px;cursor:pointer}
   /* interruptor */
-  .sw{display:flex;align-items:center;gap:10px;margin-top:12px;cursor:pointer;color:var(--txt);font-size:14px}
-  .sw input{appearance:none;-webkit-appearance:none;width:40px;height:23px;border-radius:999px;background:#2a323e;position:relative;cursor:pointer;flex:none;transition:.2s;margin:0}
-  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+  .sw{display:flex;align-items:center;gap:10px;margin-top:14px;cursor:pointer;font-size:14px}
+  .sw input{appearance:none;-webkit-appearance:none;width:44px;height:26px;border-radius:999px;background:#2b3340;position:relative;cursor:pointer;flex:none;transition:.2s;margin:0}
+  .sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
   .sw input:checked{background:var(--acc)}
-  .sw input:checked::after{left:20px}
+  .sw input:checked::after{left:21px}
   .seg{display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
-  .seg button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);transition:.15s}
-  .seg button .e{font-size:20px}
-  .seg button:hover{border-color:var(--acc);color:var(--txt)}
-  .seg button.activo{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:var(--acc);color:var(--txt)}
-
-  /* ---------- inicio ---------- */
-  .hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
-  .pantalla{width:190px;height:190px;border-radius:28px;background:#000;border:6px solid #1d232c;box-shadow:0 0 0 1px var(--line2),0 18px 50px -20px color-mix(in srgb,var(--ojo) 45%,transparent);
-            display:grid;place-items:center;position:relative;overflow:hidden}
-  .pantalla svg{width:150px;height:auto}
-  .pantalla .cara{transform-origin:50% 50%;animation:pestaneo 5s infinite}
-  @keyframes pestaneo{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-  .pantalla .otro{color:var(--ojo);font-weight:800;font-size:40px;text-align:center;line-height:1.1}
-  .pantalla .otro small{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-top:6px}
-  .pantalla img{width:100%;height:100%;object-fit:cover}
-  .heroDer h1{margin:0;font-size:26px;letter-spacing:-.3px}
-  .heroDer .sub{color:var(--mut);margin:2px 0 14px}
-  .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-top:16px}
-  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;cursor:pointer;transition:.15s;text-align:left;min-width:0}
-  .tile:hover{border-color:var(--line2);transform:translateY(-1px)}
-  .tile .k{color:var(--mut);font-size:12px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.8px;font-weight:700}
-  .tile .v{font-size:22px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .atajos{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-  .atajos .btn{display:flex;align-items:center;gap:7px;border-radius:999px;padding:8px 14px}
-  .tile .d{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .seg button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 10px;border-radius:16px;background:var(--surf2);border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);transition:.15s}
+  .seg button .i{width:24px;height:24px}
+  .seg button:hover{color:var(--txt);border-color:var(--line2)}
+  .seg button.activo{background:color-mix(in srgb,var(--acc) 16%,transparent);border-color:color-mix(in srgb,var(--acc) 60%,transparent);color:var(--acc)}
 
   /* ---------- charla con PIPO ---------- */
-  .charla{display:grid;grid-template-columns:230px 1fr;gap:22px;align-items:stretch}
-  .ladoPipo{display:flex;flex-direction:column;align-items:center;gap:12px}
-  .pantalla.escuchando{box-shadow:0 0 0 2px var(--acc),0 0 40px -6px var(--acc)}
-  .pantalla.pensando{box-shadow:0 0 0 2px #a78bfa,0 0 40px -6px #a78bfa}
-  .pantalla.hablando{box-shadow:0 0 0 2px var(--ok),0 0 40px -6px var(--ok)}
-  .estadoVoz{font-weight:700;color:var(--mut);text-align:center;min-height:21px}
-  .mic{width:78px;height:78px;border-radius:50%;border:none;cursor:pointer;font-size:32px;background:var(--acc);color:var(--acc-t);
-       box-shadow:0 8px 24px -8px var(--acc);transition:.2s;position:relative}
+  .charla{display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:stretch}
+  .ladoPipo{display:flex;flex-direction:column;align-items:center;gap:14px}
+  /* la pantalla de PIPO en chiquito: barra, dibujo y menú, como en la placa */
+  .pantalla{width:170px;height:283px;flex:none;border-radius:26px;background:#000;border:6px solid #1a1f27;outline:1px solid var(--line2);display:flex;flex-direction:column;overflow:hidden;
+            box-shadow:0 30px 60px -32px color-mix(in srgb,var(--ojo) 70%,transparent);transition:box-shadow .2s,outline-color .2s}
+  .pTop{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:15px;font-weight:800}
+  .pTop small{font-size:12px;color:var(--mut);font-weight:700}
+  .pMid{height:158px;display:grid;place-items:center;overflow:hidden}
+  .pMid svg.ojos{width:132px;height:auto}
+  .pMid img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+  .pantalla .cara{transform-origin:50% 50%;animation:pestaneo 5s infinite}
+  @keyframes pestaneo{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  .pantalla .otro{color:var(--ojo);font-weight:800;font-size:38px;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;padding:0 6px}
+  .pantalla .otro .i{width:64px;height:64px}
+  .pantalla .otro small{font-size:12px;color:var(--mut);font-weight:600;margin-top:6px}
+  .pDock{margin:auto 7px 7px;height:44px;border-radius:15px;background:#141722;display:flex;align-items:center;justify-content:space-around;color:var(--mut)}
+  .pDock .i{width:17px;height:17px}
+  .pDock .i.activo{color:var(--ojo)}
+  .pantalla.escuchando{outline:2px solid var(--acc);box-shadow:0 0 44px -8px var(--acc)}
+  .pantalla.pensando{outline:2px solid #a78bfa;box-shadow:0 0 44px -8px #a78bfa}
+  .pantalla.hablando{outline:2px solid var(--ok);box-shadow:0 0 44px -8px var(--ok)}
+  .estadoVoz{font-weight:700;color:var(--mut);text-align:center;min-height:22px}
+  .mic{width:72px;height:72px;flex:none;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;background:var(--acc);color:var(--acc-t);box-shadow:0 12px 30px -10px var(--acc);transition:transform .15s}
+  .mic .i{width:30px;height:30px}
   .mic:hover{transform:scale(1.05)}
-  .mic.on{background:var(--mal);box-shadow:0 0 0 0 rgba(248,113,113,.6);animation:latido 1.6s infinite}
-  .mic.bloqueado{background:var(--card2);color:var(--mut);box-shadow:none;border:1px solid var(--line2)}
-  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(248,113,113,.55)}70%{box-shadow:0 0 0 18px rgba(248,113,113,0)}100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}}
-  .ladoPipo .sw{margin-top:0;font-size:13px;color:var(--mut)}
+  .mic.on{background:var(--mal);color:#fff;animation:latido 1.6s infinite}
+  .mic.bloqueado{background:var(--surf3);color:var(--mut);box-shadow:none;border:1px solid var(--line2)}
+  @keyframes latido{0%{box-shadow:0 0 0 0 rgba(255,90,90,.55)}70%{box-shadow:0 0 0 18px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}
   .conversa{display:flex;flex-direction:column;min-width:0}
-  .conversa .cab{margin-bottom:10px}
-  #log{flex:1;min-height:260px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;background:#0d1117;border:1px solid var(--line);border-radius:14px}
-  .msg{padding:9px 13px;border-radius:14px;max-width:82%;overflow-wrap:anywhere;font-size:14.5px;animation:entrar .2s ease}
-  .msg.yo{align-self:flex-end;background:color-mix(in srgb,var(--acc) 18%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);border-bottom-right-radius:5px}
-  .msg.pipo{align-self:flex-start;background:var(--card2);border:1px solid var(--line2);border-bottom-left-radius:5px}
+  .conversa .cab{margin-bottom:12px}
+  .conversa .fila .btn{padding:8px 18px}
+  #log{flex:1;min-height:300px;max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px;background:#06080b;border:1px solid var(--line);border-radius:18px}
+  .msg{padding:10px 14px;border-radius:18px;max-width:82%;overflow-wrap:anywhere;font-size:14.5px;animation:entrar .2s ease}
+  .msg.yo{align-self:flex-end;background:var(--acc);color:var(--acc-t);border-bottom-right-radius:6px}
+  .msg.pipo{align-self:flex-start;background:var(--surf3);border-bottom-left-radius:6px}
   .msg.sis{align-self:center;background:none;color:var(--mut);font-size:12.5px;padding:2px 8px;text-align:center}
-  .ayudaMic{margin-top:10px;padding:12px;border-radius:12px;border:1px solid color-mix(in srgb,#fbbf24 40%,transparent);background:color-mix(in srgb,#fbbf24 9%,transparent);font-size:13.5px}
+  .ayudaMic{margin-top:10px;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,#fbbf24 40%,transparent);background:color-mix(in srgb,#fbbf24 9%,transparent);font-size:13.5px}
   .ayudaMic ol{margin:8px 0 0;padding-left:20px}
   .ayudaMic li{margin:6px 0}
-  .ayudaMic code{background:#0d1117;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;font-size:12.5px;overflow-wrap:anywhere}
-  .ejemplos{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .ejemplos button{background:none;border:1px dashed var(--line2);border-radius:999px;padding:4px 10px;color:var(--mut);cursor:pointer;font-size:12.5px}
+  .ayudaMic code{background:#06080b;border:1px solid var(--line2);border-radius:6px;padding:2px 6px;font-size:12.5px;overflow-wrap:anywhere}
+  .ejemplos{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .ejemplos button{background:var(--surf2);border:1px solid var(--line);border-radius:999px;padding:6px 13px;color:var(--mut);cursor:pointer;font-size:13px}
   .ejemplos button:hover{color:var(--txt);border-color:var(--acc)}
 
-  /* ---------- humores con los ojos de PIPO ---------- */
-  .humores{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}
-  .humores button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 9px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);transition:.15s}
-  .humores button svg{width:50px;height:30px;color:var(--ojo)}
-  .humores button:hover{border-color:var(--acc);color:var(--txt)}
-  .humores button.activo{border-color:var(--acc);color:var(--txt);background:color-mix(in srgb,var(--acc) 14%,transparent)}
-  .colores{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
-  .color{aspect-ratio:1;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0;transition:.15s}
-  .color:hover{transform:scale(1.08)}
-  .color.activo{box-shadow:0 0 0 2px #fff}
-  .valor{color:var(--txt);font-weight:700;min-width:36px;text-align:right}
+  /* ---------- accesos del inicio ---------- */
+  .atajos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+  .atajos .btn{flex-direction:column;gap:6px;min-height:80px;padding:10px 6px;font-size:13px;line-height:1.25;text-align:center;border-radius:20px;background:var(--surf)}
+  .atajos .btn .i{color:var(--acc);width:24px;height:24px}
+  .tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-top:10px}
+  .tile{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:14px 16px;cursor:pointer;transition:.15s;text-align:left;min-width:0}
+  .tile:hover{border-color:var(--line2);transform:translateY(-2px)}
+  .tile .k{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:8px;font-weight:600}
+  .tile .k .i{width:17px;height:17px;color:var(--acc)}
+  .tile .v{font-size:24px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .tile .d{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* ---------- listas ---------- */
+  /* ---------- humores, colores ---------- */
+  .humores{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}
+  .humores button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px 10px;border-radius:16px;background:#000;border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:600;color:var(--mut);transition:.15s}
+  .humores button svg{width:52px;height:31px;color:var(--ojo)}
+  .humores button:hover{border-color:var(--line2);color:var(--txt)}
+  .humores button.activo{border-color:var(--acc);color:var(--txt);background:color-mix(in srgb,var(--acc) 12%,#000)}
+  .colores{display:flex;flex-wrap:wrap;gap:12px}
+  .color{width:40px;height:40px;border-radius:50%;border:3px solid var(--surf);box-shadow:0 0 0 1px var(--line2);cursor:pointer;padding:0;transition:transform .12s}
+  .color:hover{transform:scale(1.1)}
+  .color.activo{box-shadow:0 0 0 2px #fff}
+  .valor{color:var(--txt);font-weight:700;min-width:40px;text-align:right}
+
+  /* ---------- listas y datos ---------- */
   .lista{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:6px}
-  .lista li{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border:1px solid var(--line);border-radius:11px;background:#0f1319}
+  .lista li{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:14px;background:#06080b}
   .lista li span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .lista li.vacia{color:var(--mut);justify-content:center;border-style:dashed;background:none}
+  .lista li.vacia{color:var(--mut);justify-content:center;border-style:dashed;background:none;padding:12px}
   .horas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-  .horas div{background:#0f1319;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--mut)}
-  .horas b{display:block;font-size:20px;color:var(--txt);margin:2px 0}
+  .horas div{background:#06080b;border:1px solid var(--line);border-radius:16px;padding:10px 4px;text-align:center;font-size:12px;color:var(--mut)}
+  .horas b{display:block;font-size:22px;color:var(--txt);margin:2px 0}
+  .horas span{display:inline-flex;align-items:center;gap:3px}
+  .horas .i{width:12px;height:12px}
   .horas .lluvia{color:#60a5fa}
-  .aviso{margin-top:12px;padding:10px 12px;border-radius:11px;background:color-mix(in srgb,#60a5fa 12%,transparent);border:1px solid color-mix(in srgb,#60a5fa 30%,transparent);font-size:14px}
+  .aviso{margin-top:12px;padding:11px 14px;border-radius:14px;background:color-mix(in srgb,#60a5fa 12%,transparent);border:1px solid color-mix(in srgb,#60a5fa 30%,transparent);font-size:14px}
   .aviso.nada{background:none;border-style:dashed;border-color:var(--line2);color:var(--mut)}
-  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
   .calc label{display:flex;flex-direction:column;gap:5px;color:var(--mut);font-size:12px}
-  .calc input{width:100%}
-  .resCalc{margin-top:12px;padding:12px;border-radius:12px;background:#0f1319;border:1px solid var(--line);display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
-  .resCalc small{color:var(--mut);display:block;font-size:12px}
-  .resCalc b{font-size:20px}
-  .resCalc .pv b{color:var(--acc)}
+  .calc input,.calc select{width:100%;color:var(--txt);font-size:15px}
+
+  /* ---------- temporizador ---------- */
+  .timerCard{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:32px;align-items:center;max-width:760px;margin:0 auto}
+  .anillo{position:relative;width:100%;max-width:280px;margin:0 auto;aspect-ratio:1;border-radius:50%}
+  .anillo svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .anillo circle{fill:none;stroke-width:8;stroke-linecap:round}
+  .anillo .fondo{stroke:color-mix(in srgb,var(--acc) 15%,transparent)}
+  .anillo .avance{stroke:var(--acc);stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .25s linear}
+  .anillo.fin{animation:latido 1.2s infinite}
+  .anilloTxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 28px}
+  .anilloTxt b{font-size:46px;font-weight:800;letter-spacing:-1px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .anilloTxt span{color:var(--mut);font-size:13px;margin-top:4px}
+  .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .timerCard .fila > .btn{flex:1}
 
   /* ---------- juegos e imágenes ---------- */
-  .juego{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:#0f1319}
+  .juego{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;margin-bottom:10px;background:#06080b}
   .subir{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
-  canvas{width:150px;height:150px;border-radius:14px;background:#000;border:1px solid var(--line2)}
+  canvas{width:150px;height:150px;border-radius:18px;background:#000;border:1px solid var(--line2)}
   .subir .col{display:flex;flex-direction:column;gap:10px;min-width:0}
-  .archivo{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1px dashed var(--line2);border-radius:12px;cursor:pointer;color:var(--mut)}
+  .archivo{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:1px dashed var(--line2);border-radius:14px;cursor:pointer;color:var(--mut)}
   .archivo:hover{border-color:var(--acc);color:var(--txt)}
   .archivo input{display:none}
   .galeria{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));margin-top:16px}
-  .foto{background:#0f1319;border:1px solid var(--line);border-radius:12px;padding:6px;text-align:center}
+  .foto{background:#06080b;border:1px solid var(--line);border-radius:16px;padding:7px;text-align:center}
   .foto.activo{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-  .foto img,.foto .logoMini{width:100%;aspect-ratio:1;border-radius:8px;background:#000;display:block;object-fit:cover}
+  .foto img,.foto .logoMini{width:100%;aspect-ratio:1;border-radius:11px;background:#000;display:block;object-fit:cover}
   .logoMini{display:flex!important;align-items:center;justify-content:center;color:var(--ojo);font-weight:800;font-size:22px}
-  .foto span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:5px 0}
-  .foto .fila{margin-top:0;justify-content:center;gap:4px}
-  kbd{background:#0d1117;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:12px}
+  .foto span{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:6px 0}
+  .foto .fila{margin-top:0;justify-content:center;gap:4px;flex-wrap:nowrap}
+  kbd{background:#06080b;border:1px solid var(--line2);border-radius:6px;padding:1px 6px;font-size:12px}
 
-  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1f2733;border:1px solid var(--line2);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--surf3);border:1px solid var(--line2);padding:11px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:50;box-shadow:0 12px 32px rgba(0,0,0,.55);white-space:nowrap}
   #toast.ver{opacity:1;transform:translate(-50%,0)}
 
-  /* ---------- celular: pestañas abajo ---------- */
+  /* ---------- celular: menú flotante abajo ---------- */
   @media (max-width:720px){
-    header{backdrop-filter:none;background:var(--bg)}
-    .heroDer .fila > input[type=text]{flex-basis:100%}
-    .heroDer .fila .btn{flex:1}
+    header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
     .barra{padding:10px 14px}
     .marca{font-size:18px}
-    .version label{display:none}
-    nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(16,20,27,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:2px}
-    .tab{flex-direction:column;gap:1px;padding:6px 6px;font-size:11px;flex:1;justify-content:center}
-    .tab .e{font-size:20px}
-    .tab.activo{background:none;border-color:transparent;color:var(--acc)}
-    .tab .n{position:absolute;margin:-4px 0 0 26px}
-    main{padding:14px 12px 96px}
-    .grid{grid-template-columns:1fr}
-    .hero{grid-template-columns:1fr;justify-items:center;text-align:center}
-    .charla{grid-template-columns:1fr}
+    nav.tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;width:auto;max-width:none;margin:0;padding:6px;gap:2px;border-radius:26px;background:#10141c;box-shadow:0 14px 40px rgba(0,0,0,.7)}
+    .tab{flex:1;flex-direction:column;gap:2px;min-height:52px;padding:6px 2px;font-size:11px;border-radius:20px;min-width:0}
+    .tab .i{width:22px;height:22px}
+    .tab.activo{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+    main{padding:8px 12px calc(104px + env(safe-area-inset-bottom))}
+    .grid,.grid.fijo{grid-template-columns:minmax(0,1fr)}
+    .doble{grid-column:auto}
+    .charla{grid-template-columns:minmax(0,1fr)}
     #log{min-height:220px;max-height:300px}
     .msg{max-width:90%}
-    .heroDer{width:100%}
-    .heroDer .fila{justify-content:center}
-    .pantalla{width:170px;height:170px}
+    .ejemplos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+    .ejemplos button{white-space:nowrap}
     .tiles{grid-template-columns:1fr 1fr}
-    .subir{grid-template-columns:1fr;justify-items:center}
-    #toast{bottom:92px}
+    .atajos{gap:8px}
+    .timerCard{grid-template-columns:minmax(0,1fr);gap:20px}
+    .subir{grid-template-columns:minmax(0,1fr);justify-items:center}
+    .subir .col{width:100%}
+    #toast{bottom:104px}
   }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></symbol>
+<symbol id="i-face" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="5"/><path d="M9 10.5v3M15 10.5v3"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="7.5"/><path d="M12 14v-4M10 2.5h4M18.5 7.5 20 6"/></symbol>
+<symbol id="i-gamepad" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4M15.5 14h.01M18 11h.01"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.6A8.5 8.5 0 1 1 21 12z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.5" fill="currentColor"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></symbol>
+<symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2.5v19M16.5 6.5H10a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6H7"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 7.5a3.8 3.8 0 0 1-1 7.5"/><path d="m8 18-1 3M12.5 18l-1 3M17 18l-1 3"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.2l2 11h10.6l2.2-8H6"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.4 2.3 2 4 2s3-.6 4-2M9 9.5v.5M15 9.5v.5"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+<symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 18 5.5-5.5 4 4 2.5-2.5 4 4"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9-9.3C1.9 7 4.6 4.5 7.5 4.5c2 0 3.5 1.2 4.5 2.7 1-1.5 2.5-2.7 4.5-2.7 2.9 0 5.6 2.5 4.5 6.2-1.5 4.7-9 9.3-9 9.3z"/></symbol>
+<symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-.8-1.3-.8-2.3c0-1 .8-1.7 2-1.7h2A3.8 3.8 0 0 0 21 11c0-4.4-4-8-9-8z"/><path d="M7.5 11h.01M10.5 7.5h.01M15 8h.01"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><path d="M8 9h.01"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9M5 19.5h14"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.3 6 10.5a6 6 0 0 1-12 0c0-4.2 6-10.5 6-10.5z"/></symbol>
+<symbol id="i-mas" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+</svg>
 <header>
   <div class="barra">
     <div class="marca"><span class="ojitos"><i></i><i></i></span>PIPO</div>
@@ -237,15 +284,15 @@ const char PAGINA[] PROGMEM = R"PIPO(
       <div class="dirPipo" id="dirPipoCaja" title="Dirección de PIPO (pipo.local o la IP)">
         <span class="mut">PIPO en</span><input type="text" id="dirPipo" placeholder="pipo.local">
       </div>
-      <span class="punto" id="conexion" title="Conexión con PIPO"></span>
+      <span class="estadoCon"><span class="punto" id="conexion"></span><span id="conexionTxt">Conectando</span></span>
     </div>
   </div>
   <nav class="tabs" id="tabs">
-    <button class="tab" data-v="inicio"><span class="e">🏠</span>Inicio</button>
-    <button class="tab" data-v="pipo"><span class="e">🤖</span>PIPO</button>
-    <button class="tab" data-v="dia"><span class="e">☀️</span>Día a día</button>
-    <button class="tab" data-v="herr"><span class="e">🧰</span>Herramientas</button>
-    <button class="tab" data-v="juegos"><span class="e">🎮</span>Juegos</button>
+    <button class="tab" data-v="inicio"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg><span>Inicio</span></button>
+    <button class="tab" data-v="pipo"><svg class="i" aria-hidden="true"><use href="#i-face"/></svg><span>PIPO</span></button>
+    <button class="tab" data-v="dia"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span>Día a día</span></button>
+    <button class="tab" data-v="herr"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg><span>Timer</span></button>
+    <button class="tab" data-v="juegos"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg><span>Juegos</span></button>
   </nav>
 </header>
 
@@ -255,38 +302,38 @@ const char PAGINA[] PROGMEM = R"PIPO(
   <div class="card charla">
     <div class="ladoPipo">
       <div class="pantalla" id="previaVoz"></div>
-      <div class="estadoVoz" id="estadoVoz">Tocá el micrófono para que te escuche</div>
-      <button class="mic" id="mic" title="Prender el micrófono">🎤</button>
-      <div class="mut" style="text-align:center;max-width:200px">Con el micrófono prendido, empezá siempre con <b>"PIPO..."</b></div>
+      <div class="estadoVoz" id="estadoVoz">Toca el micrófono para que te escuche</div>
+      <button class="mic" id="mic" title="Encender el micrófono" aria-label="Micrófono"><svg class="i" aria-hidden="true"><use href="#i-mic"/></svg></button>
+      <div class="mut" style="text-align:center;max-width:200px">Con el micrófono encendido, empieza siempre con <b>"PIPO..."</b></div>
     </div>
     <div class="conversa">
-      <div class="cab"><span class="ico" style="--t:#22d3ee">💬</span><h2 id="saludoVoz">Hablá con PIPO</h2><span class="extra" id="cerebroTxt">⚡ comandos de voz</span></div>
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg></span><h2 id="saludoVoz">Habla con PIPO</h2><span class="extra" id="cerebroTxt">comandos de voz</span></div>
       <div id="log"></div>
       <div class="ayudaMic oculto" id="ayudaMic"></div>
       <div class="fila">
-        <input type="text" id="escribir" maxlength="200" placeholder="Escribile a PIPO...">
-        <button class="btn pri" id="escribirEnviar">Enviar</button>
+        <input type="text" id="escribir" maxlength="200" placeholder="Escríbele a PIPO..." aria-label="Escríbele a PIPO">
+        <button class="btn pri" id="escribirEnviar" aria-label="Enviar"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
       </div>
       <div class="ejemplos" id="ejemplos">
-        <button>¿qué hay en la lista?</button><button>¿cuánto está el dólar?</button><button>¿va a llover?</button><button>poné los ojos verdes</button><button>timer de 5 minutos</button>
+        <button>¿qué hay en la lista?</button><button>¿cuánto está el dólar?</button><button>¿va a llover?</button><button>pon los ojos verdes</button><button>timer de 5 minutos</button>
       </div>
     </div>
   </div>
 
   <div class="atajos">
-    <button class="btn" id="aTimer">⏲️ Timer 5'</button>
-    <button class="btn" id="aDolar">💵 Dólar en PIPO</button>
-    <button class="btn" id="aDormir">😴 A dormir</button>
-    <button class="btn" id="aDespertar">🌞 Despertar</button>
+    <button class="btn" id="aTimer"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>Timer 5 min</button>
+    <button class="btn" id="aDolar"><svg class="i" aria-hidden="true"><use href="#i-dollar"/></svg>Dólar en PIPO</button>
+    <button class="btn" id="aDormir"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>A dormir</button>
+    <button class="btn" id="aDespertar"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg>Despertar</button>
   </div>
 
   <div class="tiles">
-    <button class="tile" data-ir="pipo"><div class="k">🕒 Hora</div><div class="v" id="eHora">-</div><div class="d" id="eClima">-</div></button>
-    <button class="tile" data-ir="dia"><div class="k">🌧️ Próximas horas</div><div class="v" id="tHoras">-</div><div class="d" id="tAlerta">-</div></button>
-    <button class="tile" data-ir="dia"><div class="k">💵 Dólar blue</div><div class="v" id="tDolar">-</div><div class="d" id="tDolarD">-</div></button>
-    <button class="tile" data-ir="dia"><div class="k">🛒 Lista</div><div class="v" id="tLista">-</div><div class="d" id="tListaD">-</div></button>
-    <button class="tile" data-ir="dia"><div class="k">📝 Notas</div><div class="v" id="tNotas">-</div><div class="d" id="tNotasD">-</div></button>
-    <button class="tile oculto" data-ir="herr" id="tTool"><div class="k">⏱️ En curso</div><div class="v" id="tToolV">-</div><div class="d" id="tToolD">-</div></button>
+    <button class="tile" data-ir="pipo"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Hora</div><div class="v" id="eHora">-</div><div class="d" id="eClima">-</div></button>
+    <button class="tile" data-ir="dia"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-rain"/></svg>Próximas horas</div><div class="v" id="tHoras">-</div><div class="d" id="tAlerta">-</div></button>
+    <button class="tile" data-ir="dia"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-dollar"/></svg>Dólar</div><div class="v" id="tDolar">-</div><div class="d" id="tDolarD">-</div></button>
+    <button class="tile" data-ir="dia"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-cart"/></svg>Lista</div><div class="v" id="tLista">-</div><div class="d" id="tListaD">-</div></button>
+    <button class="tile" data-ir="dia"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg>Notas</div><div class="v" id="tNotas">-</div><div class="d" id="tNotasD">-</div></button>
+    <button class="tile oculto" data-ir="herr" id="tTool"><div class="k"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>En curso</div><div class="v" id="tToolV">-</div><div class="d" id="tToolD">-</div></button>
   </div>
 </section>
 
@@ -294,7 +341,7 @@ const char PAGINA[] PROGMEM = R"PIPO(
 <section class="vista" id="v-pipo">
   <div class="grid">
     <div class="card ancho">
-      <div class="cab"><span class="ico" style="--t:#facc15">😊</span><h2>Humor</h2><span class="extra" id="humorActual"></span></div>
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-smile"/></svg></span><h2>Humor</h2><span class="extra" id="humorActual"></span></div>
       <div class="humores" id="humores">
         <button data-h="normal">Normal</button>
         <button data-h="feliz">Feliz</button>
@@ -308,51 +355,51 @@ const char PAGINA[] PROGMEM = R"PIPO(
     </div>
 
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#22d3ee">📺</span><h2>Pantalla</h2></div>
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-screen"/></svg></span><h2>Pantalla</h2></div>
       <div class="seg modos">
-        <button data-m="mascota"><span class="e">🐾</span>Mascota</button>
-        <button data-m="reloj"><span class="e">🕒</span>Reloj</button>
-        <button data-m="juego"><span class="e">🎮</span>Juego</button>
-        <button data-m="imagen"><span class="e">🖼️</span>Imagen</button>
+        <button data-m="mascota"><svg class="i" aria-hidden="true"><use href="#i-face"/></svg>Cara</button>
+        <button data-m="reloj"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Reloj</button>
+        <button data-m="juego"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg>Juego</button>
+        <button data-m="imagen"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg>Fotos</button>
       </div>
       <div class="fila">
         <input type="text" class="msgPantalla" maxlength="60" placeholder="Mostrar un texto en su pantalla..." style="flex-basis:100%">
-        <button class="btn enviarPantalla">Mostrar</button>
-        <button class="btn rosa btnMimo" title="Darle un mimo">💖 Mimo</button>
+        <button class="btn enviarPantalla" style="flex:1">Mostrar</button>
+        <button class="btn rosa btnMimo" title="Darle un mimo"><svg class="i" aria-hidden="true"><use href="#i-heart"/></svg>Mimo</button>
       </div>
     </div>
 
+    <div class="card">
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg></span><h2>Color de ojos</h2></div>
+      <div class="colores" id="colores">
+        <button class="color" data-c="00e6ff" style="background:#00e6ff" title="Celeste" aria-label="Celeste"></button>
+        <button class="color" data-c="3b82f6" style="background:#3b82f6" title="Azul" aria-label="Azul"></button>
+        <button class="color" data-c="a855f7" style="background:#a855f7" title="Violeta" aria-label="Violeta"></button>
+        <button class="color" data-c="ff5fa2" style="background:#ff5fa2" title="Rosa" aria-label="Rosa"></button>
+        <button class="color" data-c="ff5a5a" style="background:#ff5a5a" title="Rojo" aria-label="Rojo"></button>
+        <button class="color" data-c="ff9f0a" style="background:#ff9f0a" title="Naranja" aria-label="Naranja"></button>
+        <button class="color" data-c="ffd60a" style="background:#ffd60a" title="Amarillo" aria-label="Amarillo"></button>
+        <button class="color" data-c="30d158" style="background:#30d158" title="Verde" aria-label="Verde"></button>
+        <button class="color" data-c="f2f2f2" style="background:#f2f2f2" title="Blanco" aria-label="Blanco"></button>
+      </div>
+      <div class="fila"><input type="color" id="colorLibre" value="#00e6ff" aria-label="Cualquier color"><span class="mut">O elige cualquier color</span></div>
+    </div>
 
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#a78bfa">🎙️</span><h2>Voz de PIPO</h2></div>
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><h2>Brillo de la pantalla</h2></div>
+      <div class="fila" style="margin-top:0;flex-wrap:nowrap"><span class="mut"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg></span><input type="range" id="brillo" min="10" max="255" style="flex:1" aria-label="Brillo"><span class="mut"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span><span class="valor" id="brilloV"></span></div>
+      <p class="mut" style="margin:12px 0 0">Para el día, alto. De noche, bajito y no molesta.</p>
+    </div>
+
+    <div class="card">
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></span><h2>Voz de PIPO</h2></div>
       <div class="calc">
         <label style="grid-column:1/-1">Voz del navegador<select id="vVoz"></select></label>
-        <label>Estilo<select id="vEstilo"><option value="tierno">😎 Chill</option><option value="robotito">🤖 Robotito</option><option value="normal">🙂 Normal</option><option value="propio">🎛️ A mano</option></select></label>
+        <label>Estilo<select id="vEstilo"><option value="tierno">Chill</option><option value="robotito">Robotito</option><option value="normal">Normal</option><option value="propio">A mano</option></select></label>
         <label>Tono <b id="vTonoV"></b><input type="range" id="vTono" min="0.5" max="2" step="0.05"></label>
         <label>Velocidad <b id="vVelV"></b><input type="range" id="vVel" min="0.6" max="1.5" step="0.05"></label>
       </div>
-      <div class="fila"><button class="btn" id="vProbar">🔊 Probar voz</button></div>
-    </div>
-
-    <div class="card">
-      <div class="cab"><span class="ico" style="--t:#a78bfa">🎨</span><h2>Color de ojos</h2></div>
-      <div class="colores" id="colores">
-        <button class="color" data-c="00e6ff" style="background:#00e6ff" title="Celeste"></button>
-        <button class="color" data-c="ff4fa0" style="background:#ff4fa0" title="Rosa"></button>
-        <button class="color" data-c="2ee66b" style="background:#2ee66b" title="Verde"></button>
-        <button class="color" data-c="a66bff" style="background:#a66bff" title="Violeta"></button>
-        <button class="color" data-c="ff8c1a" style="background:#ff8c1a" title="Naranja"></button>
-        <button class="color" data-c="ffd60a" style="background:#ffd60a" title="Amarillo"></button>
-        <button class="color" data-c="f2f2f2" style="background:#f2f2f2" title="Blanco"></button>
-        <button class="color" data-c="ff3b3b" style="background:#ff3b3b" title="Rojo"></button>
-      </div>
-      <div class="fila"><input type="color" id="colorLibre" value="#00e6ff"><span class="mut">O elegí cualquier color</span></div>
-    </div>
-
-    <div class="card">
-      <div class="cab"><span class="ico" style="--t:#fbbf24">🔆</span><h2>Brillo de la pantalla</h2></div>
-      <div class="fila" style="margin-top:0"><span class="mut">🌙</span><input type="range" id="brillo" min="10" max="255" style="flex:1"><span class="mut">☀️</span><span class="valor" id="brilloV"></span></div>
-      <p class="mut" style="margin:12px 0 0">Para el día, alto. De noche, bajito y no molesta.</p>
+      <div class="fila"><button class="btn" id="vProbar"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg>Probar voz</button></div>
     </div>
   </div>
 </section>
@@ -361,7 +408,7 @@ const char PAGINA[] PROGMEM = R"PIPO(
 <section class="vista" id="v-dia">
   <div class="grid fijo">
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#60a5fa">🌧️</span><h2>Próximas horas</h2></div>
+      <div class="cab"><span class="ico" style="--t:#60a5fa"><svg class="i" aria-hidden="true"><use href="#i-rain"/></svg></span><h2>Próximas horas</h2></div>
       <div class="horas" id="horas"></div>
       <div class="aviso nada" id="alertaTxt">Esperando el clima...</div>
       <label class="sw"><input type="checkbox" id="alClima"> Avisar si va a llover o baja la temperatura</label>
@@ -369,31 +416,30 @@ const char PAGINA[] PROGMEM = R"PIPO(
     </div>
 
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#34d399">💵</span><h2>Dólar blue</h2><span class="extra" id="dolarInfo">Esperando datos...</span></div>
+      <div class="cab"><span class="ico" style="--t:#30d158"><svg class="i" aria-hidden="true"><use href="#i-dollar"/></svg></span><h2>Dólar</h2><span class="extra" id="dolarInfo">Esperando datos...</span></div>
       <div class="grande" id="dolarVenta">-</div>
       <div class="mut">venta</div>
       <label class="sw"><input type="checkbox" id="avDolar"> Avisar si se mueve más de
-        <input type="number" id="dolUmbral" min="0.5" max="20" step="0.5" style="width:66px"> %</label>
+        <input type="number" id="dolUmbral" min="0.5" max="20" step="0.5" style="width:74px"> %</label>
       <div class="fila"><button class="btn" id="dolarMostrar">Mostrar en PIPO</button></div>
     </div>
 
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#f472b6">🛒</span><h2>Lista de compras</h2><span class="extra" id="comprasCant"></span></div>
-      <div class="fila" style="margin-top:0"><input type="text" id="comprasTxt" maxlength="46" placeholder="Ej: yerba"><button class="btn pri" id="comprasAgregar">Agregar</button></div>
+      <div class="cab"><span class="ico" style="--t:#ff5fa2"><svg class="i" aria-hidden="true"><use href="#i-cart"/></svg></span><h2>Lista de compras</h2><span class="extra" id="comprasCant"></span></div>
+      <div class="fila" style="margin-top:0"><input type="text" id="comprasTxt" maxlength="46" placeholder="Ej: yerba" aria-label="Agregar a la lista"><button class="btn pri" id="comprasAgregar">Agregar</button></div>
       <ul class="lista" id="comprasLista"></ul>
       <div class="fila"><button class="btn" id="comprasMostrar">Mostrar en PIPO</button><button class="btn" id="comprasVaciar">Vaciar</button></div>
     </div>
 
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#facc15">📝</span><h2>Notas rápidas</h2><span class="extra" id="notasCant"></span></div>
-      <div class="fila" style="margin-top:0"><input type="text" id="notasTxt" maxlength="46" placeholder="Ej: llamar al dentista"><button class="btn pri" id="notasAgregar">Anotar</button></div>
+      <div class="cab"><span class="ico" style="--t:#ffd60a"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></span><h2>Notas rápidas</h2><span class="extra" id="notasCant"></span></div>
+      <div class="fila" style="margin-top:0"><input type="text" id="notasTxt" maxlength="46" placeholder="Ej: llamar al dentista" aria-label="Nueva nota"><button class="btn pri" id="notasAgregar">Anotar</button></div>
       <ul class="lista" id="notasLista"></ul>
       <div class="fila"><button class="btn" id="notasMostrar">Mostrar en PIPO</button></div>
     </div>
 
-
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#f87171">🏷️</span><h2>Día de súper</h2></div>
+      <div class="cab"><span class="ico" style="--t:#ff5a5a"><svg class="i" aria-hidden="true"><use href="#i-tag"/></svg></span><h2>Día de súper</h2></div>
       <p class="mut">El día de descuentos de <b id="superNombre">tu súper</b>, a la mañana (8 a 13 h), PIPO muestra un carrito, te avisa y te recuerda la lista de compras.</p>
       <label class="sw"><input type="checkbox" id="super"> Recordarme los
         <select id="superDia"><option value="0">domingos</option><option value="1">lunes</option><option value="2">martes</option><option value="3">miércoles</option><option value="4">jueves</option><option value="5">viernes</option><option value="6">sábados</option></select></label>
@@ -402,31 +448,22 @@ const char PAGINA[] PROGMEM = R"PIPO(
   </div>
 </section>
 
-<!-- ============================ HERRAMIENTAS ============================ -->
+<!-- ============================ TEMPORIZADOR ============================ -->
 <section class="vista" id="v-herr">
-  <h3 class="sec">Tiempos</h3>
-  <div class="grid fijo">
-
-    <div class="card">
-      <div class="cab"><span class="ico" style="--t:#22d3ee">⏲️</span><h2>Temporizador</h2></div>
+  <div class="card timerCard">
+    <div class="anillo" id="anillo">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fondo" cx="60" cy="60" r="52"/><circle class="avance" id="avance" cx="60" cy="60" r="52"/></svg>
+      <div class="anilloTxt"><b id="timerGrande">00:00</b><span id="timerEstado">Sin temporizador</span></div>
+    </div>
+    <div>
+      <div class="chips" id="presets"><button class="btn" data-min="1">1 min</button><button class="btn" data-min="3">3 min</button><button class="btn" data-min="5">5 min</button><button class="btn" data-min="10">10 min</button><button class="btn" data-min="15">15 min</button><button class="btn" data-min="25">25 min</button></div>
       <div class="calc">
         <label>Minutos<input type="number" id="timerM" value="5" min="0" max="360"></label>
         <label>Segundos<input type="number" id="timerS" value="0" min="0" max="59"></label>
       </div>
-      <div class="fila"><input type="text" id="timerE" maxlength="20" placeholder="Etiqueta (ej: fideos)"></div>
+      <div class="fila"><input type="text" id="timerE" maxlength="20" placeholder="Etiqueta (ej: fideos)" aria-label="Etiqueta"></div>
       <div class="fila"><button class="btn pri" id="timerIniciar">Iniciar</button><button class="btn" id="timerCancelar">Cancelar</button></div>
-      <div class="estado" id="timerEstado"></div>
     </div>
-
-  </div>
-
-  <div class="grid fijo">
-  </div>
-
-  <div class="grid fijo">
-
-
-
   </div>
 </section>
 
@@ -434,23 +471,23 @@ const char PAGINA[] PROGMEM = R"PIPO(
 <section class="vista" id="v-juegos">
   <div class="grid">
     <div class="card">
-      <div class="cab"><span class="ico" style="--t:#22d3ee">🎮</span><h2>Juegos</h2></div>
+      <div class="cab"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg></span><h2>Juegos</h2></div>
       <div class="juego">
         <div><b>Flappy PIPO</b><br><span class="mut">Récord: <b id="record">0</b></span></div>
         <button class="btn" id="jugar">Jugar</button>
       </div>
-      <button class="btn pri full" id="volar">⬆️ Volar</button>
-      <p class="mut" style="margin:10px 0 0">También podés usar la tecla <kbd>Espacio</kbd> mientras el juego está activo.</p>
+      <button class="btn pri full" id="volar"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg>Volar</button>
+      <p class="mut" style="margin:10px 0 0">También puedes usar la tecla <kbd>Espacio</kbd> mientras el juego está activo.</p>
     </div>
 
-    <div class="card" style="grid-column:span 2">
-      <div class="cab"><span class="ico" style="--t:#f472b6">🖼️</span><h2>Imágenes</h2><span class="extra" id="espacio"></span></div>
+    <div class="card doble">
+      <div class="cab"><span class="ico" style="--t:#ff5fa2"><svg class="i" aria-hidden="true"><use href="#i-image"/></svg></span><h2>Imágenes</h2><span class="extra" id="espacio"></span></div>
       <div class="subir">
         <canvas id="previaImg" width="240" height="240"></canvas>
         <div class="col">
-          <label class="archivo"><input type="file" id="archivo" accept="image/*">📁 Elegir una imagen</label>
+          <label class="archivo"><input type="file" id="archivo" accept="image/*"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>Elegir una imagen</label>
           <label class="sw" style="margin:0"><input type="checkbox" id="recortar" checked> Recortar para llenar la pantalla</label>
-          <input type="text" id="nombre" placeholder="nombre (ej: gatito)" maxlength="24">
+          <input type="text" id="nombre" placeholder="nombre (ej: gatito)" maxlength="24" aria-label="Nombre de la imagen">
           <button class="btn pri" id="subir" disabled>Subir a PIPO y mostrar</button>
         </div>
       </div>
@@ -459,7 +496,7 @@ const char PAGINA[] PROGMEM = R"PIPO(
   </div>
 </section>
 </main>
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -488,9 +525,9 @@ if (!DENTRO_DE_PIPO) {
 async function api(url, metodo='POST', cuerpo=null){
   try{
     const r = await fetch(BASE + url,{method:metodo, body:cuerpo});
-    $('#conexion').classList.add('ok');
+    $('#conexion').classList.add('ok'); $('#conexionTxt').textContent = 'En línea';
     return await r.json();
-  }catch(e){ $('#conexion').classList.remove('ok'); toast('PIPO no responde'); return null; }
+  }catch(e){ $('#conexion').classList.remove('ok'); $('#conexionTxt').textContent = 'Sin conexión'; toast('PIPO no responde'); return null; }
 }
 
 // Sin tildes ni eñes (la pantalla de PIPO no las tiene)
@@ -516,7 +553,17 @@ function ojos(h){
     case 'escuchando':  c = par(x => R(x - 2, 10, 30, 38, 10)); break;
     default:            c = par(x => R(x, 12, 26, 34, 9));
   }
-  return `<svg viewBox="0 0 100 60" fill="currentColor"><g class="cara">${c}</g></svg>`;
+  return `<svg class="ojos" viewBox="0 0 100 60" fill="currentColor"><g class="cara">${c}</g></svg>`;
+}
+const ico = (n, c = '') => `<svg class="i ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+// El color de los ojos es también el color del panel (aclarado si es muy oscuro)
+function pintarAcento(c){
+  let rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const luz = () => (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  while (luz() < 0.45) rgb = rgb.map(v => Math.min(255, v + 24));   // el texto sobre el acento es oscuro
+  const s = document.documentElement.style;
+  s.setProperty('--ojo', c);
+  s.setProperty('--acc', `rgb(${rgb})`);
 }
 $$('#humores button').forEach(b => { b.innerHTML = ojos(b.dataset.h) + b.textContent; });
 
@@ -525,18 +572,23 @@ const NOMBRE_HUMOR = { normal:'tranqui', feliz:'feliz', enojado:'enojado', trist
 
 function pintarPrevia(e){ pintarEn($('#previaVoz'), e); }
 function pintarEn(p, e){
-  let html;
-  if (e.modo === 'mascota') html = `<div style="color:var(--ojo)">${ojos(e.humor)}</div>`;
-  else if (e.modo === 'reloj') html = `<div class="otro">${e.hora || '--:--'}<small>${e.climaOk ? Math.round(e.temp) + '° · ' + e.clima : ''}</small></div>`;
-  else if (e.modo === 'imagen') html = e.imagen && e.imagen !== 'logo' ? `<img src="${BASE}/img?n=${encodeURIComponent(e.imagen)}" alt="">` : `<div class="otro">PIPO</div>`;
-  else if (e.modo === 'juego') html = `<div class="otro">🎮<small>Récord ${e.record}</small></div>`;
-  else html = `<div class="otro">⏲️<small>Temporizador</small></div>`;
+  const temp = e.climaOk ? Math.round(e.temp) + '°' : '';
+  let medio;
+  if (e.modo === 'mascota') medio = `<div style="color:var(--ojo)">${ojos(e.humor)}</div>`;
+  else if (e.modo === 'reloj') medio = `<div class="otro">${e.hora || '--:--'}<small>${e.climaOk ? temp + ' · ' + e.clima : ''}</small></div>`;
+  else if (e.modo === 'imagen') medio = e.imagen && e.imagen !== 'logo' ? `<img src="${BASE}/img?n=${encodeURIComponent(e.imagen)}" alt="">` : `<div class="otro">PIPO</div>`;
+  else if (e.modo === 'juego') medio = `<div class="otro">${ico('gamepad')}<small>Récord ${e.record}</small></div>`;
+  else medio = `<div class="otro">${e.timer && e.timer.activo ? (e.timer.fin ? '¡Tiempo!' : mmss(e.timer.rest)) : '--:--'}<small>Temporizador</small></div>`;
+  const arriba = e.modo === 'reloj' ? '<span>PIPO</span>' : `<span>${e.hora || '--:--'}</span><small>${temp}</small>`;
+  const menu = [['mascota', 'face'], ['reloj', 'clock'], ['juego', 'gamepad'], ['imagen', 'image']]
+    .map(([m, i]) => ico(i, e.modo === m ? 'activo' : '')).join('') + ico('mas');
+  const html = `<div class="pTop">${arriba}</div><div class="pMid">${medio}</div><div class="pDock">${menu}</div>`;
   if (p._html !== html) { p.innerHTML = html; p._html = html; }
 }
 
 async function actualizar(){
   const e = await api('/api/estado','GET'); if(!e) return; estado = e;
-  document.documentElement.style.setProperty('--ojo', e.color || '#00e6ff');
+  pintarAcento(e.color || '#00e6ff');
   $('#humorActual').textContent = e.modo === 'mascota' ? (NOMBRE_HUMOR[e.humor] || e.humor) : '';
   pintarPrevia(e);
   $('#eHora').textContent = e.hora || '--:--';
@@ -550,7 +602,7 @@ async function actualizar(){
   const col = (e.color||'').toLowerCase();
   $$('#colores .color').forEach(b=>b.classList.toggle('activo', '#'+b.dataset.c===col));
   if(col && document.activeElement !== $('#colorLibre')) $('#colorLibre').value = col;
-  $('#espacio').textContent = e.fs ? `${e.libreKB} KB libres` : 'Sin memoria (revisá el Partition Scheme)';
+  $('#espacio').textContent = e.fs ? `${e.libreKB} KB libres` : 'Sin memoria (revisa el Partition Scheme)';
   actualizarTimer(e.timer);
   actualizarUtil(e.util);
 }
@@ -558,7 +610,7 @@ async function actualizar(){
 $$('.modos button').forEach(b=>b.onclick=async()=>{ await api('/api/modo?m='+b.dataset.m); actualizar(); });
 $$('#humores button').forEach(b=>b.onclick=async()=>{ await api('/api/humor?h='+b.dataset.h); actualizar(); });
 $('#auto').onchange = e => api('/api/auto?on='+(e.target.checked?1:0));
-$$('.btnMimo').forEach(b => b.onclick = async()=>{ await api('/api/mimo'); toast('💖'); actualizar(); });
+$$('.btnMimo').forEach(b => b.onclick = async()=>{ await api('/api/mimo'); toast('Mimo enviado'); actualizar(); });
 $('#brillo').oninput = e => { $('#brilloV').textContent = Math.round(e.target.value / 2.55) + '%'; };
 $('#brillo').onchange = e => api('/api/brillo?v='+e.target.value);
 
@@ -585,7 +637,7 @@ document.addEventListener('keydown', e=>{
 });
 
 // ---------- atajos del inicio ----------
-$('#aTimer').onclick = async () => { await api('/api/timer?accion=iniciar&seg=300&etiqueta='); toast('⏲️ 5 minutos'); actualizar(); };
+$('#aTimer').onclick = async () => { await api('/api/timer?accion=iniciar&seg=300&etiqueta='); toast('Timer de 5 minutos'); actualizar(); };
 $('#aDolar').onclick = () => api('/api/util?que=dolar');
 $('#aDormir').onclick = async () => { await api('/api/humor?h=durmiendo'); actualizar(); };
 $('#aDespertar').onclick = async () => { await api('/api/humor?h=feliz'); actualizar(); };
@@ -646,7 +698,7 @@ async function cargarGaleria(){
     ver.onclick=async()=>{ await api('/api/mostrar?img='+encodeURIComponent(n)); actualizar(); };
     f.appendChild(ver);
     if(borrable){
-      const del=document.createElement('button'); del.className='btn chico'; del.textContent='🗑'; del.title='Borrar';
+      const del=document.createElement('button'); del.className='btn chico'; del.innerHTML=ico('trash'); del.title='Borrar'; del.setAttribute('aria-label','Borrar');
       del.onclick=async()=>{ if(confirm('¿Borrar '+n+'?')){ await api('/api/borrar?img='+encodeURIComponent(n)); cargarGaleria(); } };
       f.appendChild(del);
     }
@@ -660,25 +712,45 @@ async function cargarGaleria(){
 const mmss = s => s >= 3600 ? `${Math.floor(s/3600)} h ${Math.floor(s/60)%60} min` : `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 
 // ---------- temporizador ----------
-$('#timerIniciar').onclick = async () => {
-  const seg = (+$('#timerM').value || 0) * 60 + (+$('#timerS').value || 0);
-  if (seg <= 0) { toast('Poné un tiempo'); return; }
+async function iniciarTimer(seg){
   await api(`/api/timer?accion=iniciar&seg=${seg}&etiqueta=${encodeURIComponent(limpiar($('#timerE').value.trim()))}`); actualizar();
+}
+$('#timerIniciar').onclick = () => {
+  const seg = (+$('#timerM').value || 0) * 60 + (+$('#timerS').value || 0);
+  if (seg <= 0) { toast('Pon un tiempo'); return; }
+  iniciarTimer(seg);
 };
+$$('#presets button').forEach(b => b.onclick = () => iniciarTimer(b.dataset.min * 60));
 $('#timerCancelar').onclick = async () => { await api('/api/timer?accion=cancelar'); actualizar(); };
+
+// el anillo sigue bajando entre una consulta y la siguiente
+let cuentaHasta = 0;
+function pintarAnillo(){
+  const T = estado.timer || {};
+  const queda = T.activo && !T.fin ? Math.max(0, (cuentaHasta - Date.now()) / 1000) : 0;
+  const parte = !T.activo ? 0 : (T.fin ? 1 : Math.min(1, queda / (T.dur || 1)));
+  $('#timerGrande').textContent = !T.activo ? '00:00' : (T.fin ? '¡Tiempo!' : mmss(Math.ceil(queda)));
+  $('#avance').style.strokeDashoffset = 326.73 * (1 - parte);
+  $('#avance').style.opacity = parte > 0 ? 1 : 0;
+  $('#anillo').classList.toggle('fin', !!(T.activo && T.fin));
+}
+setInterval(pintarAnillo, 250);
 
 function itemVacio(ul, texto){ const li = document.createElement('li'); li.className = 'vacia'; li.textContent = texto; ul.appendChild(li); }
 
 function actualizarTimer(T){
   if (!T) return;
-  $('#timerEstado').textContent = T.activo ? (T.fin ? '⏰ ¡Terminó!' : `Faltan ${mmss(T.rest)}${T.etq ? ' · ' + T.etq : ''}`) : 'Sin temporizador';
+  const hasta = Date.now() + T.rest * 1000;
+  if (Math.abs(hasta - cuentaHasta) > 1500) cuentaHasta = hasta;
+  $('#timerEstado').textContent = !T.activo ? 'Sin temporizador' : (T.fin ? 'Terminó' : (T.etq || 'Falta'));
   // mosaico "En curso" del inicio
   $('#tTool').classList.toggle('oculto', !T.activo);
-  if (T.activo) { $('#tToolV').textContent = T.fin ? '¡Terminó!' : mmss(T.rest); $('#tToolD').textContent = '⏲️ ' + (T.etq || 'Temporizador'); }
+  if (T.activo) { $('#tToolV').textContent = T.fin ? '¡Terminó!' : mmss(T.rest); $('#tToolD').textContent = T.etq || 'Temporizador'; }
+  pintarAnillo();
 }
 
 // ---------- Día a día: dólar, clima por hora, listas y súper ----------
-const peso = n => '$' + Math.round(n).toLocaleString('es-AR');
+const peso = n => '$' + Math.round(n).toLocaleString('es-CL');
 const ajuste = (k, v) => api(`/api/ajustes?${k}=${encodeURIComponent(v)}`);
 ['avDolar', 'alClima', 'super'].forEach(id => $('#' + id).onchange = e => ajuste(id, e.target.checked ? 1 : 0));
 $('#dolUmbral').onchange = e => ajuste('dolUmbral', e.target.value);
@@ -714,8 +786,8 @@ function pintarLista(id, l, items){
   items.forEach((t, i) => {
     const li = document.createElement('li'); const sp = document.createElement('span');
     sp.textContent = t; li.appendChild(sp);
-    const b = document.createElement('button'); b.className = 'btn chico'; b.textContent = '✓';
-    b.title = 'Listo (borrar)'; b.onclick = () => lista(l, 'borrar', '&i=' + i);
+    const b = document.createElement('button'); b.className = 'btn chico'; b.innerHTML = ico('check');
+    b.title = 'Listo (borrar)'; b.setAttribute('aria-label', 'Listo (borrar)'); b.onclick = () => lista(l, 'borrar', '&i=' + i);
     li.appendChild(b); ul.appendChild(li);
   });
 }
@@ -739,12 +811,12 @@ function actualizarUtil(U){
     hs._firma = firma; hs.innerHTML = '';
     U.horas.forEach((h, k) => {
       const d = document.createElement('div');
-      d.innerHTML = `${k === 0 ? 'Ahora' : (h.h >= 0 ? h.h + ' h' : '+' + k + ' h')}<b>${Math.round(h.t)}°</b><span class="${h.ll >= 40 ? 'lluvia' : ''}">💧${h.ll}%</span>`;
+      d.innerHTML = `${k === 0 ? 'Ahora' : (h.h >= 0 ? h.h + ' h' : '+' + k + ' h')}<b>${Math.round(h.t)}°</b><span class="${h.ll >= 40 ? 'lluvia' : ''}">${ico('drop')}${h.ll}%</span>`;
       d.title = h.c; hs.appendChild(d);
     });
   }
   const al = $('#alertaTxt');
-  al.textContent = U.alerta ? '⚠️ ' + U.alerta : (U.horas.length ? 'Sin alertas para las próximas horas' : 'Esperando el clima...');
+  al.textContent = U.alerta ? U.alerta : (U.horas.length ? 'Sin alertas para las próximas horas' : 'Esperando el clima...');
   al.classList.toggle('nada', !U.alerta);
   if (U.horas.length > 1) {
     const ult = U.horas[U.horas.length - 1], maxLl = Math.max(...U.horas.map(h => h.ll));
@@ -801,7 +873,7 @@ function separarEtiquetas(texto){
 // ------------------------ COMANDOS FIJOS (sin IA) ----------------------
 // Se busca un comando conocido; si no hay, PIPO contesta algo simple (no usa inteligencia artificial).
 // Cada tarea acepta muchas formas de pedirla (vos, tú, infinitivo, con o sin "por favor"...).
-const pesos = n => '$' + Math.round(n).toLocaleString('es-AR');
+const pesos = n => '$' + Math.round(n).toLocaleString('es-CL');
 const unirY = xs => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' y ' + xs[xs.length - 1];
 const SIN_PIPO = 'No encuentro a PIPO. ¿Está prendido y en el mismo wifi? [triste]';
 
@@ -1032,11 +1104,11 @@ async function comandosFijos(pregunta){
   }
 
   // ---------- dólar ----------
-  if (/\b(dolar|dolares|blue|cotizacion|verde)\b/.test(p) && !/\b(color|ojos|semaforo)\b/.test(p)) {
+  if (/\b(dolar|dolares|cotizacion|verde)\b/.test(p) && !/\b(color|ojos|semaforo)\b/.test(p)) {
     const e = await estadoPipo(); if (!e || !e.util) return SIN_PIPO;
     if (!e.util.dolarOk) return 'Todavía no tengo el precio del dólar, dame un minuto.';
     pipo('/api/util', { que: 'dolar' });
-    return `El blue está a ${pesos(e.util.venta)} para la venta y ${pesos(e.util.compra)} para la compra.`;
+    return `El dólar está a ${pesos(e.util.venta)} para la venta y ${pesos(e.util.compra)} para la compra.`;
   }
 
   // ---------- hora y fecha ----------
@@ -1046,7 +1118,7 @@ async function comandosFijos(pregunta){
   }
   if (/\bque (?:dia|fecha) (?:es|estamos|es hoy)\b|\b(?:dia|fecha) de hoy\b|\ba cuanto estamos\b|\bque dia es\b/.test(p)) {
     const a = new Date();
-    return `Hoy es ${a.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
+    return `Hoy es ${a.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })}.`;
   }
 
   // ---------- clima ----------
@@ -1086,7 +1158,7 @@ let voces = [];
 function cargarVoces(){
   if (!window.speechSynthesis) return;
   voces = speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith('es'));
-  const region = { 'es-MX': 0, 'es-US': 0, 'es-419': 1, 'es-CO': 1, 'es-ES': 2 };
+  const region = { 'es-CL': 0, 'es-MX': 0, 'es-US': 0, 'es-419': 1, 'es-CO': 1, 'es-ES': 2 };
   const orden = v => (/natural|online/i.test(v.name) ? 0 : 10) + (region[v.lang] ?? 3);
   voces.sort((a, b) => orden(a) - orden(b));
   const sel = $('#vVoz'), elegida = gv('voz', '');
@@ -1122,7 +1194,7 @@ function decirNavegador(texto){
     if (!texto || !window.speechSynthesis){ resolve(); return; }
     const u = new SpeechSynthesisUtterance(texto);
     const v = voces.find(x => x.name === $('#vVoz').value);
-    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-AR';
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = 'es-CL';
     u.rate = parseFloat($('#vVel').value) || 0.97; u.pitch = parseFloat($('#vTono').value) || 1.15;
     u.onend = resolve; u.onerror = resolve;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -1163,7 +1235,7 @@ async function responder(pregunta, porVoz){
   ponerEstado('pensando', 'Pensando...');
   pipo('/api/voz', { estado: 'pensando' });
   const fijo = await comandosFijos(pregunta);
-  if (fijo) anotar('sis', '⚡ comando (sin IA)');
+  if (fijo) anotar('sis', 'comando (sin IA)');
   const respuesta = fijo ?? charlaSimple(pregunta);
   const { limpio, etiquetas } = separarEtiquetas(respuesta);
   anotar('pipo', limpio);
@@ -1174,7 +1246,7 @@ async function responder(pregunta, porVoz){
   ocupado = false;
   setTimeout(actualizar, 400);
   pipo('/api/voz', { estado: 'fin' });
-  ponerEstado('', escuchando ? 'Decí "PIPO" y lo que necesitás' : 'Tocá el micrófono para que te escuche');
+  ponerEstado('', escuchando ? 'Di "PIPO" y lo que necesites' : 'Toca el micrófono para que te escuche');
 }
 async function enviarEscrito(){
   const t = $('#escribir').value.trim(); if (!t || ocupado) return;
@@ -1207,7 +1279,7 @@ function empezarCharla(){
     if (Date.now() < charlandoHasta || ocupado) return;
     charlandoHasta = 0;
     pipo('/api/voz', { estado: 'fin' });
-    if (escuchando) ponerEstado('', 'Decí "PIPO" y lo que necesitás');
+    if (escuchando) ponerEstado('', 'Di "PIPO" y lo que necesites');
   }, SEGUNDOS_DE_CHARLA * 1000 + 200);
 }
 async function alEscuchar(frase){
@@ -1223,12 +1295,12 @@ async function alEscuchar(frase){
 }
 function crearReconocimiento(){
   const r = new Reconocimiento();
-  r.lang = 'es-AR'; r.continuous = true; r.interimResults = false;
+  r.lang = 'es-CL'; r.continuous = true; r.interimResults = false;
   r.onresult = ev => { for (let i = ev.resultIndex; i < ev.results.length; i++) if (ev.results[i].isFinal) alEscuchar(ev.results[i][0].transcript.trim()); };
   r.onend = () => { if (escuchando) setTimeout(() => { try { rec.start(); } catch (e) {} }, 250); };
   r.onerror = ev => {
     if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){
-      anotar('sis', 'Chrome no deja usar el micrófono. Tocá el candado de la barra de direcciones y permitilo.');
+      anotar('sis', 'Chrome no deja usar el micrófono. Toca el candado de la barra de direcciones y permítelo.');
       detenerEscucha();
     } else if (ev.error === 'network') anotar('sis', 'El reconocimiento de voz necesita internet.');
   };
@@ -1238,40 +1310,40 @@ function empezarEscucha(){
   contextoAudio();
   rec = rec || crearReconocimiento();
   escuchando = true;
-  $('#mic').classList.add('on'); $('#mic').textContent = '⏹'; $('#mic').title = 'Apagar el micrófono';
+  $('#mic').classList.add('on'); $('#mic').innerHTML = ico('stop'); $('#mic').title = 'Apagar el micrófono';
   try { rec.start(); } catch (e) {}
-  ponerEstado('', 'Decí "PIPO" y lo que necesitás');
+  ponerEstado('', 'Di "PIPO" y lo que necesites');
 }
 function detenerEscucha(){
   escuchando = false; clearTimeout(timerCharla); charlandoHasta = 0;
   try { rec && rec.stop(); } catch (e) {}
-  $('#mic').classList.remove('on'); $('#mic').textContent = '🎤'; $('#mic').title = 'Prender el micrófono';
-  if (!ocupado) { ponerEstado('', 'Tocá el micrófono para que te escuche'); pipo('/api/voz', { estado: 'fin' }); }
+  $('#mic').classList.remove('on'); $('#mic').innerHTML = ico('mic'); $('#mic').title = 'Encender el micrófono';
+  if (!ocupado) { ponerEstado('', 'Toca el micrófono para que te escuche'); pipo('/api/voz', { estado: 'fin' }); }
 }
 function ayudaMicrofono(){
   const origenes = [...new Set([location.origin.startsWith('http') ? location.origin : 'http://pipo.local', 'http://pipo.local'])].join(',');
   const box = $('#ayudaMic');
   box.innerHTML = !Reconocimiento
-    ? '🎤 Este navegador no tiene reconocimiento de voz. Usá <b>Google Chrome</b> (en la compu o en el celu). Mientras, podés escribirle.'
-    : `🔒 <b>Chrome solo presta el micrófono a páginas seguras</b>, y PIPO usa una dirección común (http). Se arregla una sola vez:
+    ? 'Este navegador no tiene reconocimiento de voz. Usa <b>Google Chrome</b> (en el computador o en el celular). Mientras, puedes escribirle.'
+    : `<b>Chrome solo presta el micrófono a páginas seguras</b>, y PIPO usa una dirección común (http). Se arregla una sola vez:
        <ol>
-         <li>Abrí una pestaña nueva, pegá esto arriba (donde escribís las páginas) y apretá Enter: <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> <button class="btn chico" data-copiar="chrome://flags/#unsafely-treat-insecure-origin-as-secure">Copiar</button></li>
-         <li>Se abre una página en inglés con una opción en amarillo. En su cuadro de texto escribí: <code>${origenes}</code> <button class="btn chico" data-copiar="${origenes}">Copiar</button></li>
-         <li>A la derecha de esa opción cambiá <b>Disabled</b> por <b>Enabled</b> y tocá el botón azul <b>Relaunch</b> (Chrome se reinicia solo).</li>
-         <li>Volvé acá, tocá el micrófono y elegí <b>"Permitir"</b>. En el celu es igual, desde Chrome.</li>
+         <li>Abre una pestaña nueva, pega esto arriba (donde escribes las páginas) y presiona Enter: <code>chrome://flags/#unsafely-treat-insecure-origin-as-secure</code> <button class="btn chico" data-copiar="chrome://flags/#unsafely-treat-insecure-origin-as-secure">Copiar</button></li>
+         <li>Se abre una página en inglés con una opción en amarillo. En su cuadro de texto escribe: <code>${origenes}</code> <button class="btn chico" data-copiar="${origenes}">Copiar</button></li>
+         <li>A la derecha de esa opción cambia <b>Disabled</b> por <b>Enabled</b> y toca el botón azul <b>Relaunch</b> (Chrome se reinicia solo).</li>
+         <li>Vuelve aquí, toca el micrófono y elige <b>"Permitir"</b>. En el celular es igual, desde Chrome.</li>
        </ol>
-       Mientras tanto, podés <b>escribirle</b>: te responde con voz igual.`;
+       Mientras tanto, puedes <b>escribirle</b>: te responde con voz igual.`;
   box.classList.remove('oculto');
   box.querySelectorAll('[data-copiar]').forEach(b => b.onclick = () => {
-    navigator.clipboard?.writeText(b.dataset.copiar).then(() => toast('Copiado'), () => toast('Seleccionalo y copialo a mano'));
+    navigator.clipboard?.writeText(b.dataset.copiar).then(() => toast('Copiado'), () => toast('Selecciónalo y cópialo a mano'));
   });
 }
-if (!MIC_POSIBLE) { $('#mic').classList.add('bloqueado'); $('#mic').textContent = '🔒'; $('#estadoVoz').textContent = 'Micrófono bloqueado: tocá el candado'; }
+if (!MIC_POSIBLE) { $('#mic').classList.add('bloqueado'); $('#mic').innerHTML = ico('lock'); $('#estadoVoz').textContent = 'Micrófono bloqueado: toca el candado'; }
 $('#mic').onclick = () => {
   if (!MIC_POSIBLE) { ayudaMicrofono(); return; }
   if (escuchando) detenerEscucha(); else empezarEscucha();
 };
-anotar('sis', MIC_POSIBLE ? 'Prendé el micrófono y hablale empezando con "PIPO...", o escribile abajo.' : 'Escribile abajo. Para hablarle con la voz tocá el 🔒.');
+anotar('sis', MIC_POSIBLE ? 'Enciende el micrófono y háblale empezando con "PIPO...", o escríbele abajo.' : 'Escríbele abajo. Para hablarle con la voz toca el candado.');
 
 irA(leerLocal('pipoTab', 'inicio'));
 cargarGaleria();

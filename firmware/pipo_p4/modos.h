@@ -9,7 +9,6 @@ const char* NOMBRES_MODO[] = { "Mascota", "Reloj", "Juego", "Imagen", "Timer" };
 const char* CLAVES_MODO[]  = { "mascota", "reloj", "juego", "imagen", "timer" };
 
 Modo modo = MODO_MASCOTA;
-uint32_t mostrarModoHasta = 0;
 uint8_t brillo = 200;
 bool fsOk = false;                 // memoria para guardar imágenes (LittleFS)
 
@@ -68,8 +67,8 @@ bool cargarImagen(const String& nombre) {
 }
 
 // ------------------------- mensajes en globito -------------------------
-// Globito blanco grande abajo, con borde del color de los ojos y colita
-// apuntando a la cara. Entra deslizándose y los ojos suben para hacerle lugar.
+// Tarjeta oscura abajo, con borde del color de los ojos y colita apuntando a la
+// cara. Entra deslizándose y los ojos suben para hacerle lugar.
 String mensajeTexto = "";
 uint32_t mensajeHasta = 0, mensajeDesde = 0;
 
@@ -104,15 +103,15 @@ void dibujarMensaje(uint32_t ahora) {
   if ((int32_t)(mensajeHasta - ahora) <= 0 || mensajeTexto.length() == 0) { subirOjosObjetivo = 0; return; }
 
   const int MARGEN = 8, ANCHO_MAX = ANCHO - 2 * MARGEN, PAD_X = 14, PAD_Y = 10;
-  String lineas[4];
+  String lineas[4], texto = sinTildes(mensajeTexto);     // la letra no trae tildes ni eñes
   int n;
   // letra grande; si no entra en 3 renglones, una más chica
   spr.setFont(&fonts::FreeSansBold12pt7b);
   spr.setTextSize(1);
-  n = cortarRenglones(mensajeTexto, ANCHO_MAX - 2 * PAD_X, lineas, 4);
+  n = cortarRenglones(texto, ANCHO_MAX - 2 * PAD_X, lineas, 4);
   if (n > 3) {
     spr.setFont(&fonts::FreeSansBold9pt7b);
-    n = cortarRenglones(mensajeTexto, ANCHO_MAX - 2 * PAD_X, lineas, 4);
+    n = cortarRenglones(texto, ANCHO_MAX - 2 * PAD_X, lineas, 4);
   }
   int altoLinea = spr.fontHeight();
   int anchoTexto = 0;
@@ -133,15 +132,15 @@ void dibujarMensaje(uint32_t ahora) {
   // los ojos suben para que el globito no los tape (solo en modo mascota)
   subirOjosObjetivo = (modo == MODO_MASCOTA) ? max(0, 120 - (yFinal - 58)) : 0;
 
-  uint32_t blanco = rgb(250, 250, 252), tinta = rgb(22, 24, 34);
+  uint32_t tarjeta = rgb(24, 28, 42), borde = mezclar(tarjeta, COLOR_OJO, 0.7f);
   int r = min(18, alto / 2);
-  // borde del color de los ojos + globito blanco + colita hacia la cara
-  spr.fillRoundRect(x - 3, y - 3, w + 6, alto + 6, r + 3, COLOR_OJO);
-  spr.fillTriangle(ANCHO / 2 - 13, y - 1, ANCHO / 2 + 13, y - 1, ANCHO / 2, y - 16, COLOR_OJO);
-  spr.fillRoundRect(x, y, w, alto, r, blanco);
-  spr.fillTriangle(ANCHO / 2 - 9, y + 1, ANCHO / 2 + 9, y + 1, ANCHO / 2, y - 11, blanco);
+  // borde + tarjeta oscura + colita hacia la cara
+  spr.fillSmoothRoundRect(x - 2, y - 2, w + 4, alto + 4, r + 2, borde);
+  spr.fillTriangle(ANCHO / 2 - 11, y - 1, ANCHO / 2 + 11, y - 1, ANCHO / 2, y - 13, borde);
+  spr.fillSmoothRoundRect(x, y, w, alto, r, tarjeta);
+  spr.fillTriangle(ANCHO / 2 - 8, y + 1, ANCHO / 2 + 8, y + 1, ANCHO / 2, y - 9, tarjeta);
 
-  spr.setTextColor(tinta);
+  spr.setTextColor(rgb(244, 246, 251));
   spr.setTextDatum(textdatum_t::middle_center);
   for (int i = 0; i < n; i++) {
     spr.drawString(lineas[i], ANCHO / 2, y + PAD_Y + altoLinea * i + altoLinea / 2);
@@ -151,7 +150,6 @@ void dibujarMensaje(uint32_t ahora) {
 // ------------------------------ modos ----------------------------------
 void cambiarModo(Modo nuevo, uint32_t ahora) {
   modo = nuevo;
-  mostrarModoHasta = ahora + 1200;
   if (modo == MODO_MASCOTA) ultimaInteraccion = ahora;
   if (modo == MODO_JUEGO) juegoReiniciar();
   if (modo == MODO_IMAGEN) cargarImagen(imagenActual);
@@ -163,17 +161,35 @@ void siguienteModo(uint32_t ahora) {
   cambiarModo((Modo)((modo + 1) % CANT_MODOS), ahora);
 }
 
-void dibujarCartelModo(uint32_t ahora) {
-  if (ahora >= mostrarModoHasta) return;
-  spr.fillRoundRect(45, 95, 150, 50, 12, rgb(30, 35, 50));
-  spr.drawRoundRect(45, 95, 150, 50, 12, COLOR_OJO);
-  estiloTexto(&fonts::Font4, 1, rgb(255, 255, 255));
-  spr.drawString(NOMBRES_MODO[modo], ANCHO / 2, 120);
+// Toque en el modo imagen: la siguiente foto guardada (después de la última, el logo)
+void siguienteImagen() {
+  if (!fsOk) return;
+  String siguiente = "";
+  bool esta = imagenActual == "logo";                   // tras el logo va la primera
+  File dir = LittleFS.open("/img");
+  if (dir && dir.isDirectory()) {
+    for (File f = dir.openNextFile(); f && !siguiente.length(); f = dir.openNextFile()) {
+      if (f.isDirectory()) continue;
+      String nombre = f.name();
+      if (esta) siguiente = nombre;
+      else esta = nombre == imagenActual;
+    }
+  }
+  cargarImagen(siguiente.length() ? siguiente : String("logo"));
 }
 
 void imagenDibujar(uint32_t ahora) {
-  if (imgLista) imgSpr.pushSprite(&spr, 0, 0);
-  else spr.fillScreen(COLOR_FONDO);
+  if (!imgLista) { spr.fillScreen(COLOR_FONDO); return; }
+  imgSpr.pushSprite(&spr, 0, 0);
+  const int R = 22;                                     // esquinas redondeadas
+  for (int y = 0; y < R; y++) {
+    int x = R - (int)sqrtf((float)(R * R - (R - y) * (R - y)));
+    for (int lado : {0, 1}) {
+      int fila = lado ? ALTO - 1 - y : y;
+      spr.drawFastHLine(0, fila, x, COLOR_FONDO);
+      spr.drawFastHLine(ANCHO - x, fila, x, COLOR_FONDO);
+    }
+  }
 }
 
 void imagenLed(uint32_t ahora) {

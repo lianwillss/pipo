@@ -1,6 +1,6 @@
 // =====================================================================
 //  ÚTILES DEL DÍA A DÍA
-//  Cola de mensajes, dólar blue, alertas de clima, notas rápidas,
+//  Cola de mensajes, dólar, alertas de clima, notas rápidas,
 //  lista de compras y aviso del día de descuentos del súper.
 // =====================================================================
 #pragma once
@@ -40,7 +40,7 @@ void avisar(const String& texto, uint32_t ms, uint8_t r, uint8_t g, uint8_t b) {
 
 // --------------------------- ajustes -----------------------------------
 bool alertasClima = true;     // "en una hora llueve", "baja la temperatura"
-bool avisoDolar = true;       // si el blue se mueve mucho en el día
+bool avisoDolar = true;       // si el dólar se mueve mucho en el día
 float dolarUmbral = 2.0f;     // % de movimiento para avisar
 bool superActivo = true;      // aviso del día de descuentos del súper
 int superDia = 1;             // 0 = domingo, 1 = lunes ... 6 = sábado
@@ -63,7 +63,7 @@ int dolarRefDia = -1;
 
 String textoDolar() {
   if (!dolarOk) return "Todavia no se el dolar";
-  return "Dolar blue $" + dinero(dolarVenta) + " (compra $" + dinero(dolarCompra) + ")";
+  return "Dolar $" + dinero(dolarVenta) + " (compra $" + dinero(dolarCompra) + ")";
 }
 
 void dolarRevisar() {
@@ -75,7 +75,7 @@ void dolarRevisar() {
   float mov = (dolarVenta - dolarRef) * 100.0f / dolarRef;
   if (avisoDolar && fabsf(mov) >= dolarUmbral && !esDeNoche()) {
     char b[60];
-    snprintf(b, sizeof(b), "Ojo! El blue %s %.1f%%: $%s", mov > 0 ? "subio" : "bajo", fabsf(mov), dinero(dolarVenta).c_str());
+    snprintf(b, sizeof(b), "Ojo! El dolar %s %.1f%%: $%s", mov > 0 ? "subio" : "bajo", fabsf(mov), dinero(dolarVenta).c_str());
     avisar(b, 10000, 0, 255, 120);
     dolarRef = dolarVenta;    // el próximo aviso se mide desde acá
   }

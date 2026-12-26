@@ -66,12 +66,12 @@ void dibujarIconoClima(int cx, int cy, int c, bool dia) {
 bool relojEnCiudad(int y) { return y >= 310 && y < 400; }
 
 // Ancho de un texto seguido del "°" (las letras de la pantalla no lo traen)
-int anchoGrados(const String& texto, int radio) { return spr.textWidth(texto) + 2 * radio + 2; }
+int anchoGrados(const String& texto, int radio) { return spr.textWidth(texto) + 2 * radio + 2 + (radio > 2 ? 2 : 0); }
 
 // Lo dibuja desde 'x', centrado en alto en 'y' (usar con alineación middle_left)
 void dibujarGrados(const String& texto, int x, int y, int radio, uint32_t color) {
   spr.drawString(texto, x, y);
-  int cx = x + spr.textWidth(texto) + (radio > 2 ? radio - 2 : radio + 1);
+  int cx = x + spr.textWidth(texto) + radio + 1;
   int cy = y - spr.fontHeight() * 3 / 10 + radio;
   spr.drawCircle(cx, cy, radio, color);
   if (radio > 2) spr.drawCircle(cx, cy, radio - 1, color);   // el de la temperatura grande, más grueso
@@ -101,8 +101,8 @@ void relojDibujar(uint32_t ahora) {
     char hora[8], fecha[20];
     snprintf(hora, sizeof(hora), "%02d:%02d", t.tm_hour, t.tm_min);
     snprintf(fecha, sizeof(fecha), "%s %d %s", DIAS[t.tm_wday], t.tm_mday, MESES[t.tm_mon]);
-    estiloTexto(&fonts::Font7, 1, COLOR_OJO);
-    spr.drawString(hora, ANCHO / 2, 32);
+    dibujarNumero(hora, ANCHO / 2, 30, 44, 3.4f, COLOR_OJO,
+                  t.tm_sec % 2 ? mezclar(COLOR_FONDO, COLOR_OJO, 0.3f) : COLOR_OJO);   // dos puntos que laten
     estiloTexto(&fonts::Font2, 1, gris);
     spr.drawString(fecha, ANCHO / 2, 66);
   } else {
@@ -110,7 +110,7 @@ void relojDibujar(uint32_t ahora) {
     spr.drawString(wifiConfigurado ? "Buscando hora..." : "Sin WiFi", ANCHO / 2, 40);
     if (!wifiConfigurado) {
       estiloTexto(&fonts::Font2, 1, gris);
-      spr.drawString("Toca WiFi arriba para elegir", ANCHO / 2, 110);
+      spr.drawString("Toca el WiFi de arriba", ANCHO / 2, 110);
     }
   }
   if (!wifiConfigurado) return;

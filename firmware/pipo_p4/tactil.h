@@ -1,5 +1,5 @@
 // =====================================================================
-//  TÁCTIL GT911 (I2C). Tocar la pantalla hace lo mismo que el botón BOOT.
+//  TÁCTIL GT911 (I2C). Qué hace cada toque: ver leerToques() en pipo_p4.ino.
 //  Una tarea aparte lo lee cada 8 ms y anota en una cola cada vez que se apoya
 //  o se levanta el dedo: no se pierde un toque mientras la pantalla se dibuja.
 // =====================================================================

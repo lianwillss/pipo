@@ -10,24 +10,6 @@ constexpr uint32_t W_FONDO = 0x000000, W_TECLA = 0x202020, W_PULSADA = 0x5A5A5A,
 
 LGFX_Sprite lienzo(&lcd);              // la pantalla se arma acá y se copia entera: no parpadea
 
-// El dibujo de PIPO ocupa de y=160 a 640: el botón va en la franja de arriba
-bool enBotonWifi(int x, int y) { return x >= 150 && x < 330 && y >= 30 && y < 130; }
-
-int wifiBotonDibujado = -1;            // -1 = hay que dibujarlo
-
-void dibujarBotonWifi() {
-  int conectado = WiFi.status() == WL_CONNECTED;
-  if (conectado == wifiBotonDibujado) return;
-  wifiBotonDibujado = conectado;
-  lcd.fillSmoothRoundRect(176, 52, 128, 56, 28, W_TECLA);
-  lcd.fillSmoothCircle(205, 80, 6, conectado ? W_VERDE : W_GRIS);
-  lcd.setFont(&fonts::FreeSans12pt7b);
-  lcd.setTextSize(1);
-  lcd.setTextDatum(textdatum_t::middle_left);
-  lcd.setTextColor(W_TEXTO);
-  lcd.drawString("WiFi", 223, 80);
-}
-
 void wifiTexto(const char* texto, int x, int y, uint32_t color = W_TEXTO,
                const lgfx::IFont* fuente = &fonts::FreeSans18pt7b,
                textdatum_t posicion = textdatum_t::middle_center) {
@@ -314,7 +296,7 @@ void wifiCerrarPantalla() {
   while (tactilApretado() || digitalRead(PIN_BOTON) == LOW) delay(10);
   lienzo.deleteSprite();
   lcd.fillScreen(0);
-  wifiBotonDibujado = -1;
+  interfazFirma = 0;                               // volver a dibujar la barra y el menú
   enableLoopWDT();
 }
 

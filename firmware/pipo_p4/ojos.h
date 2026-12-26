@@ -71,28 +71,30 @@ void dibujarOjo(float cx, float cy, bool esIzquierdo) {
   float x = cx - w / 2, y = cy - h / 2;
   float izq = x, der = x + w, arriba = y, abajo = y + h;
 
-  spr.fillRoundRect((int)x, (int)y, (int)w, (int)h, (int)r, COLOR_OJO);
+  // halo suave alrededor y el ojo encima; los párpados tapan también el halo (7 px)
+  spr.fillSmoothRoundRect((int)x - 6, (int)y - 6, (int)w + 12, (int)h + 12, (int)r + 6, mezclar(COLOR_FONDO, COLOR_OJO, 0.13f));
+  spr.fillSmoothRoundRect((int)x - 3, (int)y - 3, (int)w + 6, (int)h + 6, (int)r + 3, mezclar(COLOR_FONDO, COLOR_OJO, 0.32f));
+  spr.fillSmoothRoundRect((int)x, (int)y, (int)w, (int)h, (int)r, COLOR_OJO);
 
+  int li = (int)izq - 7, ld = (int)der + 7;
   if (lidCansado > 0.01f)   // párpado recto
-    spr.fillRect((int)izq - 1, (int)arriba - 1, (int)w + 3, (int)(h * 0.5f * lidCansado) + 1, COLOR_FONDO);
+    spr.fillRect(li, (int)arriba - 7, ld - li, (int)(h * 0.5f * lidCansado + 7 * min(1.0f, lidCansado * 3)), COLOR_FONDO);
 
   if (lidEnojo > 0.01f) {   // cejas hacia el centro
     float caida = h * 0.55f * lidEnojo;
-    if (esIzquierdo)
-      spr.fillTriangle((int)izq - 1, (int)arriba - 1, (int)der + 1, (int)arriba - 1, (int)der + 1, (int)(arriba + caida), COLOR_FONDO);
-    else
-      spr.fillTriangle((int)izq - 1, (int)arriba - 1, (int)der + 1, (int)arriba - 1, (int)izq - 1, (int)(arriba + caida), COLOR_FONDO);
+    int techo = (int)(arriba - 7 * min(1.0f, lidEnojo * 3));
+    if (esIzquierdo) spr.fillTriangle(li, techo, ld, techo, ld, (int)(arriba + caida), COLOR_FONDO);
+    else             spr.fillTriangle(li, techo, ld, techo, li, (int)(arriba + caida), COLOR_FONDO);
   }
   if (lidTriste > 0.01f) {  // cejas hacia afuera
     float caida = h * 0.55f * lidTriste;
-    if (esIzquierdo)
-      spr.fillTriangle((int)izq - 1, (int)arriba - 1, (int)der + 1, (int)arriba - 1, (int)izq - 1, (int)(arriba + caida), COLOR_FONDO);
-    else
-      spr.fillTriangle((int)izq - 1, (int)arriba - 1, (int)der + 1, (int)arriba - 1, (int)der + 1, (int)(arriba + caida), COLOR_FONDO);
+    int techo = (int)(arriba - 7 * min(1.0f, lidTriste * 3));
+    if (esIzquierdo) spr.fillTriangle(li, techo, ld, techo, li, (int)(arriba + caida), COLOR_FONDO);
+    else             spr.fillTriangle(li, techo, ld, techo, ld, (int)(arriba + caida), COLOR_FONDO);
   }
   if (lidFeliz > 0.01f) {   // medialuna
     float ry = h * 0.6f, rx = w * 0.75f;
-    float cyElipse = abajo + ry * (1.0f - 0.9f * lidFeliz);
+    float cyElipse = abajo + ry * (1.0f - 0.9f * lidFeliz) + 8 * max(0.0f, 1 - lidFeliz * 4);   // apagándose no muerde el halo
     spr.fillEllipse((int)cx, (int)cyElipse, (int)rx, (int)ry, COLOR_FONDO);
   }
 }
@@ -103,6 +105,22 @@ void dibujarZetas(uint32_t ahora) {
     estiloTexto(&fonts::Font2, 1.0f + fase * 1.5f, COLOR_OJO);
     spr.drawString("z", 175 + (int)(fase * 35), 70 - (int)(fase * 55));
   }
+}
+
+// Corazón que late, dibujado a mano para que se vea suave (antes eran 4 imágenes a 9 por segundo)
+void dibujarCorazon(uint32_t t) {
+  float entrada = min(1.0f, t / 140.0f);
+  float r = 24 * (0.45f + 0.55f * entrada) * (1 + 0.12f * fabsf(sinf(t / 130.0f)));
+  int cx = ANCHO / 2, cy = ALTO / 2;
+  auto forma = [cx, cy](float r, uint32_t color) {
+    spr.fillSmoothCircle(cx - r * 0.93f, cy - r * 0.45f, r, color);
+    spr.fillSmoothCircle(cx + r * 0.93f, cy - r * 0.45f, r, color);
+    spr.fillTriangle(cx - r * 1.59f, cy + r * 0.3f, cx + r * 1.59f, cy + r * 0.3f, cx, cy + r * 1.7f, color);
+    spr.fillTriangle(cx - r * 1.59f, cy + r * 0.3f, cx + r * 1.59f, cy + r * 0.3f, cx, cy - r * 0.45f, color);
+  };
+  uint32_t rosa = rgb(255, 75, 130);
+  forma(r * 1.22f, mezclar(COLOR_FONDO, rosa, 0.22f));
+  forma(r, rosa);
 }
 
 // ---------- mientras duerme ----------
@@ -122,10 +140,8 @@ void ojosDibujar(uint32_t ahora) {
 
   if (lloviendo() && humor != DURMIENDO) dibujarLluvia(ahora);
 
-  // Corazón latiendo (animación de imagenes.h)
   if (animCorazonDesde && ahora - animCorazonDesde < ANIM_CORAZON_MS) {
-    int cuadro = ((ahora - animCorazonDesde) / 110) % anim_corazon_cuadros;
-    dibujarImagen(*anim_corazon[cuadro], ANCHO / 2, ALTO / 2);
+    dibujarCorazon(ahora - animCorazonDesde);
     return;
   }
 

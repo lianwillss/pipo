@@ -18,6 +18,14 @@ Se instala desde el navegador (Chrome o Edge en un ordenador): **https://lianwil
 
 El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se elige en la pantalla. El clima viene de fábrica en Santiago de Chile; otra ciudad o comuna se elige tocando su nombre en el modo reloj. La voz funciona desde el panel, con el micrófono del celular o la computadora: el de la placa no se usa.
 
+En la pantalla:
+
+- **Menú de abajo:** Cara, Reloj, Juego, Fotos y Más.
+- **Más:** temporizador, color de ojos, brillo, ciudad, dólar, lista de compras, notas y WiFi.
+- **Arriba:** el clima lleva al reloj y el icono de WiFi abre las redes.
+- **Tocar el centro:** en la cara, un corazón; en el juego, saltar; en las fotos, la siguiente.
+- **Botón BOOT:** corto hace lo mismo que tocar; mantenido cambia de modo.
+
 ---
 
 ## ✨ Qué hace (versión Día 2)
@@ -30,7 +38,7 @@ El código está en [`firmware/pipo_p4/`](firmware/pipo_p4/) y la red WiFi se el
 | 😊 | **Humor y color de ojos** | Feliz, enojado, triste, cansado, sorprendido, dormido… y el color que quieras. |
 | 🕒 | **Modos de pantalla** | Mascota, reloj con clima, juego *Flappy PIPO* y fotos que subís desde el celular. |
 | 🌧️ | **Clima de las próximas horas** | Te avisa si va a llover o si conviene abrigarte. |
-| 💵 | **Dólar blue** | Se actualiza cada 10 minutos y avisa si se mueve mucho. |
+| 💵 | **Dólar** | En pesos chilenos en la P4 (la versión original muestra el blue argentino). Se actualiza cada 10 minutos y avisa si se mueve mucho. |
 | 🛒 | **Lista de compras y notas** | Se guardan en la memoria de PIPO, aunque lo desenchufes. |
 | ⏲️ | **Temporizador** | Cuenta regresiva en la pantalla, con alarma. |
 | 🏷️ | **Día de súper** | El día de descuentos de tu supermercado te avisa y te recuerda la lista. |
