@@ -23,6 +23,7 @@ En la pantalla:
 - **Menú de abajo:** Cara, Reloj, Juego, Fotos y Más.
 - **Más:** temporizador, color de ojos, brillo, ciudad, dólar, lista de compras, notas y WiFi.
 - **Arriba:** el clima lleva al reloj y el icono de WiFi abre las redes.
+- **Batería** (opcional, celda de litio de 3,7 V en el conector de la placa): el icono de arriba muestra el porcentaje y avisa cuando queda poca. No distingue si está cargando. Antes de enchufarla, comprueba el + y el −.
 - **Tocar el centro:** en la cara, un corazón; en el juego, saltar; en las fotos, la siguiente.
 - **Botón BOOT:** corto hace lo mismo que tocar; mantenido cambia de modo.
 

@@ -67,6 +67,24 @@ void uiClima(int cx, int cy, int c, bool dia, uint32_t fondo) {
     for (int i = -1; i <= 1; i++) franja.drawWideLine(cx + i * 7 + 1, cy + 12, cx + i * 7 - 2, cy + 18, 1.3f, agua);
 }
 
+// Batería como la de iOS 27: píldora rellena hasta el nivel, borne redondo y el número adentro
+void uiBateria() {
+  if (bateriaPct < 0) return;
+  const int x = 399, y = 4, w = 57, h = 30, r = 10, cy = y + h / 2;
+  const uint32_t resto = 0x737A8C, nivel = bateriaPct <= 20 ? 0xFF453A : UI_TEXTO;
+  franja.fillSmoothRoundRect(x, y, w, h, r, resto);
+  if (bateriaPct > 0) {
+    franja.setClipRect(x, y, std::max(8, w * bateriaPct / 100), h);
+    franja.fillSmoothRoundRect(x, y, w, h, r, nivel);
+  }
+  franja.setClipRect(x + w + 3, cy - 5, 4, 11);           // el borne: media cápsula
+  franja.fillSmoothRoundRect(x + w - 1, cy - 5, 8, 11, 4, bateriaPct == 100 ? nivel : resto);
+  franja.clearClipRect();
+  char n[4];
+  snprintf(n, sizeof(n), "%d", bateriaPct);
+  uiTexto(n, x + w / 2, cy + 1, 0x000000, &fonts::FreeSansBold12pt7b, textdatum_t::middle_center);
+}
+
 void dibujarBarra() {
   franja.fillScreen(0);
   struct tm t;
@@ -110,6 +128,7 @@ void dibujarBarra() {
     franja.drawWideLine(192, 137, 192, 133, 1, COLOR_OJO);
     uiTexto(falta, 210, 138, UI_TEXTO, &fonts::FreeSans12pt7b);
   }
+  uiBateria();
   franja.pushSprite(0, 0);
 }
 
@@ -172,6 +191,7 @@ void interfazDibujar() {
   suma(time(nullptr) / 60);      // cambia cada minuto y cuando llega la hora (sin esperar)
   suma(climaOk ? (int)lroundf(climaTemp) * 512 + climaCodigo * 2 + climaEsDia : -1);
   suma(COLOR_OJO);
+  suma(bateriaPct);
   suma(timerActivo && modo != MODO_TIMER && !timerTerminado ? (timerFin - millis() + 999) / 1000 : -1);
   firma |= 1;                                            // nunca 0
   if (firma == interfazFirma) return;

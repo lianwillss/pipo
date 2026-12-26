@@ -36,6 +36,7 @@
 #define PIN_TOUCH_SDA  7          // táctil GT911 (I2C)
 #define PIN_TOUCH_SCL  8
 #define PIN_TOUCH_RST  3
+#define PIN_BATERIA    53         // mide la batería (las resistencias ya están en la placa)
 
 // ---------- Botón y LED de la placa ----------
 #define PIN_BOTON   35            // botón BOOT de la placa (tocar la pantalla hace lo mismo)

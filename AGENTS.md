@@ -29,7 +29,9 @@ SHA-256 en su cabecera). Si se cambia la versión del núcleo esp32, revisar `C6
 `mostrar()` (`pantalla.h`) escribe directo en el framebuffer; por eso `spr` es
 `rgb565_nonswapped` y vive en RAM interna. En LovyanGFX 1.3.1 `pushImage` con `rgb565_t` convierte
 punto a punto aunque el formato coincida; `pushSprite` entre formatos iguales sí copia directo.
-El tiempo del último cuadro se ve al pie de la pantalla de WiFi.
+El tiempo del último cuadro (y el voltaje de la batería) se ve al pie de la pantalla de WiFi.
+`mostrar()` solo copia las filas de `spr` que cambiaron (un resumen por fila): quien pinte encima
+del dibujo (pantallas completas) tiene que poner `repintarTodo = true`.
 `mostrar()` espera el fin de refresco del panel (`on_frame_buf_complete`, el aviso tiene que ir
 en IRAM): marca el ritmo del bucle (60 cuadros por segundo; el juego, 30).
 
@@ -42,6 +44,12 @@ en IRAM): marca el ritmo del bucle (60 cuadros por segundo; el juego, 30).
 - Cifras grandes del reloj y del temporizador: `dibujarNumero` (`pantalla.h`).
 - El panel (`pagina.h`) va sin internet: iconos SVG propios (`<symbol id="i-...">`), sin emoji ni
   tipografías externas. Se prueba con `node --check` del script y un servidor falso de `/api`.
+
+## Batería
+
+`bateria.h`: GPIO53 por un divisor 68k/100k desde BAT+ (hoja 3 del plano publicado en
+github.com/ultramcu/guition-jc4880p443c-i-w). El cargador IP5306 no tiene señales hacia el P4: no
+se sabe si está cargando, y sin batería la lectura puede dar llena. 4,2 V = 100 %, 3,0 V = 0 %.
 
 ## Clima
 
@@ -57,6 +65,8 @@ De fábrica, Santiago de Chile (`config.h`); la ciudad se cambia en la pantalla
 - Táctil: fallaba porque se leía una vez por cuadro. Ahora lo lee una tarea (`tactil.h`); falta
   confirmarlo en la placa.
 - El rediseño de pantalla y panel (26-12) está probado solo en la Mac; falta verlo en la placa.
+- La batería y la copia por filas están probadas solo en la Mac: falta comparar en la placa el
+  voltaje del pie de WiFi con un multímetro.
 - Voz: solo por el panel (micrófono de Chrome). El micrófono de la placa (ES8311 en I2C 0x18;
   I2S MCLK13/BCLK12/LRCK10/DOUT9/DIN48, ampli GPIO11; datos de la comunidad) no se usa. ESP-SR no
   reconoce órdenes en español.

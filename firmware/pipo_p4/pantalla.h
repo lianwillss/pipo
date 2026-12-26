@@ -147,10 +147,19 @@ inline void esperarRefresco() {
 }
 
 uint32_t msCopia = 0;                                 // lo que tarda en copiarse a la pantalla
+bool repintarTodo = true;                             // algo pisó la zona del dibujo: copiar todo
+
+// Resumen de una fila del dibujo: si es igual al de la vez anterior, la fila no se copia
+inline uint32_t huella(const uint32_t* fila) {
+  uint32_t h = 2166136261u;
+  for (int i = 0; i < ANCHO / 2; i++) { h = (h ^ fila[i]) * 16777619u; h ^= h >> 15; }
+  return h;
+}
 
 // Manda el dibujo a la pantalla: ampliado x2 (480x480) y centrado. Escribe directo en la
 // memoria de la pantalla (cada píxel, cuatro veces): pushRotateZoom calculaba los 230.400
 // de a uno. 'spr' tiene que estar en su mismo formato (RGB565 sin invertir bytes).
+// Solo se copian las filas que cambiaron desde el cuadro anterior.
 // refrescos = cada cuántos de la pantalla sale un cuadro (1 = 60 por segundo, 2 = 30).
 inline void mostrar(int refrescos = 1) {
   const uint16_t* dibujo = (const uint16_t*)spr.getBuffer();
@@ -158,12 +167,21 @@ inline void mostrar(int refrescos = 1) {
   while (refrescos--) esperarRefresco();
   if (lcd.getRotation()) { spr.pushRotateZoom(&lcd, lcd.width() / 2, lcd.height() / 2, 0, 2.0f, 2.0f); return; }
   uint32_t inicio = millis();
+  static uint32_t huellas[ALTO];
+  int primera = ALTO, ultima = -1;                    // filas que cambiaron
   for (int y = 0; y < ALTO; y++, dibujo += ANCHO) {
+    uint32_t h = huella((const uint32_t*)dibujo);
+    if (h == huellas[y] && !repintarTodo) continue;
+    huellas[y] = h;
     uint32_t* arriba = (uint32_t*)lcd.linea(160 + 2 * y);     // cada elemento son dos píxeles
     uint32_t* abajo  = (uint32_t*)lcd.linea(161 + 2 * y);
     for (int x = 0; x < ANCHO; x++) arriba[x] = abajo[x] = dibujo[x] * 0x10001u;
+    if (y < primera) primera = y;
+    ultima = y;
   }
-  lcd.display(0, 160, 2 * ANCHO, 2 * ALTO);           // vacía la caché para que se vea
+  repintarTodo = false;
+  if (ultima >= primera)                              // vacía la caché para que se vea
+    lcd.display(0, 160 + 2 * primera, 2 * ANCHO, 2 * (ultima - primera + 1));
   msCopia = millis() - inicio;
 }
 

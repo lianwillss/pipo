@@ -58,6 +58,7 @@
 #include "juego.h"
 #include "modos.h"
 #include "herramientas.h"
+#include "bateria.h"
 #include "interfaz.h"
 #include "utiles.h"
 #include "web.h"
@@ -230,6 +231,7 @@ void loop() {
   if (pedirCiudad) { pedirCiudad = false; pantallaCiudad(); return; }
 
   herramientasActualizar(ahora);    // temporizador
+  bateriaActualizar(ahora);         // se mide cada 2 s
   utilesActualizar(ahora);          // alertas, aviso del súper, cola de mensajes
 
   switch (modo) {

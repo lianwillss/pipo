@@ -230,6 +230,12 @@ void utilesIniciar() {           // después de LittleFS.begin
 void utilesActualizar(uint32_t ahora) {
   dolarRevisar();
   climaRevisar(ahora);
+  static bool bateriaAvisada = false;            // avisa una vez por descarga
+  if (bateriaPct >= 0 && bateriaPct <= 10 && !bateriaAvisada) {
+    bateriaAvisada = true;
+    avisar("Queda poca bateria, enchufame", 8000, 255, 60, 60);
+  }
+  if (bateriaPct > 20) bateriaAvisada = false;
   struct tm t;
   if (obtenerHora(t) && superTocaHoy(t) && humor != DURMIENDO && colaCant == 0) {
     superUltimoDia = t.tm_yday;

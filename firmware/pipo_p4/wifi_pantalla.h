@@ -117,8 +117,8 @@ String wifiElegirRed(bool& sinClave) {
     uint32_t mayor, menor, parche;                 // ayuda a diagnosticar a distancia
     hostedGetSlaveVersion(&mayor, &menor, &parche);
     char pie[64];
-    snprintf(pie, sizeof(pie), "Chip WiFi (C6): v%lu.%lu.%lu   Cuadro: %lu ms",
-             (unsigned long)mayor, (unsigned long)menor, (unsigned long)parche, (unsigned long)msCuadro);
+    snprintf(pie, sizeof(pie), "Chip WiFi: v%lu.%lu.%lu   Cuadro: %lu ms   Bat: %.2f V",
+             (unsigned long)mayor, (unsigned long)menor, (unsigned long)parche, (unsigned long)msCuadro, bateriaVolts);
     wifiTexto(pie, 240, 786, W_GRIS, &fonts::FreeSans9pt7b);
     if (WiFi.status() == WL_CONNECTED)             // la dirección para abrir el panel desde el celular
       wifiTexto(("Panel: http://" + WiFi.localIP().toString()).c_str(), 24, 88, W_GRIS,
@@ -297,6 +297,7 @@ void wifiCerrarPantalla() {
   lienzo.deleteSprite();
   lcd.fillScreen(0);
   interfazFirma = 0;                               // volver a dibujar la barra y el menú
+  repintarTodo = true;                             // y el dibujo entero
   enableLoopWDT();
 }
 
