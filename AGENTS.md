@@ -1,0 +1,25 @@
+# PIPO
+
+- `firmware/pipo/`: versión original (ESP32-S3 + ST7789 240x240).
+- `firmware/pipo_p4/`: port a Guition JC4880P443C (ESP32-P4 rev 1.3 + ESP32-C6, táctil GT911).
+  La red WiFi se elige en la pantalla (`wifi_pantalla.h`) y queda en Preferences.
+
+## Compilar y publicar
+
+Al subir a `main`, `.github/workflows/compilar.yml` compila y publica el instalador web
+(`web/index.html`, ESP Web Tools) en https://lianwillss.github.io/pipo/.
+
+```bash
+arduino-cli compile --fqbn "esp32:esp32:esp32p4:ChipVariant=prev3,PSRAM=enabled,FlashSize=16M,PartitionScheme=huge_app,CDCOnBoot=cdc,USBMode=hwcdc" --build-path /tmp/pipo_p4 firmware/pipo_p4
+```
+
+`c6.h` actualiza el C6 sin internet con `c6_firmware.h`, generado del `.bin` oficial (origen y
+SHA-256 en su cabecera). Si se cambia la versión del núcleo esp32, revisar `C6_VERSION`.
+
+`firmware/PIPO_P4.bin` (no se sube) es el `merged.bin` sin el relleno 0xFF final; se graba en 0x0.
+
+## Estado
+
+- Sin probar en hardware: la placa no está a mano.
+- Riesgo: si el C6 de fábrica (ESP-Hosted 2.3.0 según terceros) no llega a responder al host
+  2.13.1, PIPO no puede actualizarlo.

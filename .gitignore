@@ -1,0 +1,18 @@
+# Arduino / compilación
+build/
+*.bin
+*.elf
+*.map
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+
+# Datos personales: si hacés una copia de config.h con tu WiFi, llamala así
+config_local.h
+secretos.h
